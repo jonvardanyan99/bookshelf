@@ -13,5 +13,14 @@ export interface SearchWorksResponse {
     key: string;
     title: string;
   }[];
-  numFound: number;
+}
+
+export interface SearchWorkByIdVariables {
+  workId: string;
+}
+
+export interface SearchWorkByIdResponse {
+  docs: {
+    cover_i?: number;
+  }[];
 }

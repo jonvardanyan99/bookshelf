@@ -4,6 +4,8 @@ export type ToastType = 'error' | 'success';
 
 export type CoverSize = 'L' | 'M' | 'S';
 
+export type BookCoverSize = 'large' | 'medium' | 'small';
+
 export interface Subgenre {
   name: string;
   query: string;

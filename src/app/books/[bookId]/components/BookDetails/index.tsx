@@ -41,7 +41,7 @@ const Component: React.FC<Props> = async ({ params }) => {
       aria-labelledby={TITLE_ID}
       className="flex animate-fade-in flex-col gap-[24px] sm:flex-row"
     >
-      <BookCover coverId={coverId} size="large" title={book.title} />
+      <BookCover bookId={bookId} coverId={coverId} size="large" title={book.title} />
       <div className="flex flex-col gap-[24px] wrap-anywhere">
         <div className="flex flex-col gap-[4px]">
           <Typography className="text-h2!" id={TITLE_ID} variant="h1">
