@@ -1,9 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { SESSION_COOKIE } from '@/constants/cookies';
 import { ROUTES } from '@/constants/routes';
-import { getUser } from '@/lib/dal';
-import { verifySession } from '@/lib/session';
+import { auth } from '@/lib/auth';
 
 const GUEST_ONLY_ROUTES = [ROUTES.logIn, ROUTES.signUp];
 
@@ -16,25 +14,20 @@ export const proxy = async (request: NextRequest) => {
     return NextResponse.next();
   }
 
-  const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
+  const sessionResult = await auth.api
+    .getSession({ headers: request.headers, returnHeaders: true })
+    .catch(() => null);
 
-  if (!session) {
-    return NextResponse.next();
-  }
-
-  const user = await getUser(session.userId).catch(() => undefined);
-
-  if (user === undefined) {
-    return NextResponse.next();
-  }
-
-  if (user) {
+  if (sessionResult?.response) {
     return NextResponse.redirect(new URL(ROUTES.home, request.nextUrl));
   }
 
   const response = NextResponse.next();
 
-  response.cookies.delete(SESSION_COOKIE);
+  // Better Auth expires the cookie of a session that no longer exists
+  for (const cookie of sessionResult?.headers.getSetCookie() ?? []) {
+    response.headers.append('set-cookie', cookie);
+  }
 
   return response;
 };

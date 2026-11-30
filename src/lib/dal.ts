@@ -1,36 +1,18 @@
 import 'server-only';
 
-import { eq } from 'drizzle-orm';
 import { io } from 'next/cache';
-import { cookies } from 'next/headers';
+import { headers } from 'next/headers';
 import { cache } from 'react';
 
-import { SESSION_COOKIE } from '@/constants/cookies';
-import { db } from '@/db';
-import { users } from '@/db/schema';
-import { verifySession } from '@/lib/session';
-
-export const getUser = async (userId: number) => {
-  const user = await db
-    .select({ id: users.id, screenName: users.screenName })
-    .from(users)
-    .where(eq(users.id, userId))
-    .get();
-
-  return user ?? null;
-};
+import { auth } from '@/lib/auth';
 
 export const getCurrentUser = cache(async () => {
-  const cookieStore = await cookies();
+  const requestHeaders = await headers();
 
-  // jose reads the clock to check the token's expiry
+  // Better Auth reads the clock to check the session's expiry
   await io();
 
-  const session = await verifySession(cookieStore.get(SESSION_COOKIE)?.value);
+  const session = await auth.api.getSession({ headers: requestHeaders }).catch(() => null);
 
-  if (!session) {
-    return null;
-  }
-
-  return getUser(session.userId).catch(() => null);
+  return session && { id: session.user.id, screenName: session.user.name };
 });

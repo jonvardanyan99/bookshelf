@@ -1,15 +1,13 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
+import { APIError } from 'better-auth/api';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { ROUTES } from '@/constants/routes';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
-import { db } from '@/db';
-import { users } from '@/db/schema';
-import { hashPassword, UNKNOWN_USER_PASSWORD_HASH, verifyPassword } from '@/lib/password';
+import { auth } from '@/lib/auth';
 import { clearLogInAttempts, consumeLogInAttempt, consumeSignUpAttempt } from '@/lib/rateLimit';
-import { createSession, deleteSession } from '@/lib/session';
 import { setRedirectToast } from '@/lib/toast';
 import type { LogInFormState, SignUpFormState } from '@/types/formValues';
 import { parseForm } from '@/utils/forms';
@@ -33,32 +31,21 @@ export const signUp = async (
   }
 
   try {
-    const insertedUsers = await db
-      .insert(users)
-      .values({
-        email,
-        passwordHash: await hashPassword(password),
-        screenName,
-        screenNameKey: screenName.toLowerCase(),
-      })
-      .onConflictDoNothing()
-      .returning({ id: users.id })
-      .all();
+    await auth.api.signUpEmail({
+      body: { email, name: screenName, password, username: screenName },
+      headers: await headers(),
+    });
+  } catch (error) {
+    const errorCode = error instanceof APIError ? error.body?.code : undefined;
 
-    if (insertedUsers.length === 0) {
-      const userWithEmail = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.email, email))
-        .get();
-
-      return userWithEmail
-        ? { errors: { email: [ERROR_MESSAGES.emailTaken] }, values: form.values }
-        : { errors: { screenName: [ERROR_MESSAGES.screenNameTaken] }, values: form.values };
+    if (errorCode === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
+      return { errors: { email: [ERROR_MESSAGES.emailTaken] }, values: form.values };
     }
 
-    await createSession(insertedUsers[0].id);
-  } catch {
+    if (errorCode === 'USERNAME_IS_ALREADY_TAKEN') {
+      return { errors: { screenName: [ERROR_MESSAGES.screenNameTaken] }, values: form.values };
+    }
+
     return { toastError: TOAST_ERROR_MESSAGES.unexpected, values: form.values };
   }
 
@@ -85,34 +72,24 @@ export const logIn = async (
   }
 
   try {
-    const user = await db
-      .select({ id: users.id, passwordHash: users.passwordHash })
-      .from(users)
-      .where(eq(users.email, email))
-      .get();
+    await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
+  } catch (error) {
+    const isInvalidCredentials =
+      error instanceof APIError && error.body?.code === 'INVALID_EMAIL_OR_PASSWORD';
 
-    const isPasswordCorrect = await verifyPassword(
-      password,
-      user?.passwordHash ?? UNKNOWN_USER_PASSWORD_HASH,
-    );
-
-    if (!user || !isPasswordCorrect) {
-      return { message: ERROR_MESSAGES.invalidCredentials, values: form.values };
-    }
-
-    clearLogInAttempts(email);
-    await createSession(user.id);
-  } catch {
-    return { toastError: TOAST_ERROR_MESSAGES.unexpected, values: form.values };
+    return isInvalidCredentials
+      ? { message: ERROR_MESSAGES.invalidCredentials, values: form.values }
+      : { toastError: TOAST_ERROR_MESSAGES.unexpected, values: form.values };
   }
 
+  clearLogInAttempts(email);
   await setRedirectToast('loggedIn');
 
   return redirect(ROUTES.home);
 };
 
 export const logOut = async () => {
-  await deleteSession();
+  await auth.api.signOut({ headers: await headers() });
   await setRedirectToast('loggedOut');
 
   return redirect(ROUTES.home);
