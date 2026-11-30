@@ -12,7 +12,6 @@ export interface Work {
   description?:
     | string
     | {
-        type: string;
         value: string;
       };
   first_publish_date?: string;
