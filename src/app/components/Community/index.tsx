@@ -41,7 +41,7 @@ const CARD_CLASS_NAME =
 
 const Component: React.FC = () => (
   <section aria-label="Community" className="mb-[32px] flex flex-col gap-[16px] md:flex-row">
-    <div className={clsx(CARD_CLASS_NAME, 'flex flex-col gap-[24px] md:flex-2 md:flex-row')}>
+    <div className={clsx(CARD_CLASS_NAME, 'flex flex-col gap-[24px] md:flex-2 lg:flex-row')}>
       <div className="flex-1">
         <Typography className="mb-[12px] max-w-[340px] text-h3!" variant="h2">
           A library made by the people who use it.
@@ -51,7 +51,7 @@ const Component: React.FC = () => (
         </Typography>
         <BecomeLibrarianButton />
       </div>
-      <dl className="mt-[4px] flex flex-col gap-[12px] md:w-[240px]">
+      <dl className="mt-[4px] flex flex-col gap-[12px] lg:w-[240px]">
         {FACTS.map((fact) => (
           <div key={fact.title}>
             <dt className="mb-[4px] flex items-center gap-[12px]">
