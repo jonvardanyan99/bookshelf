@@ -17,14 +17,14 @@ const Component: React.FC = async () => {
         <Typography className="text-body! font-semibold" variant="caption">
           {user.screenName}
         </Typography>
-        <Button className="px-[12px]!" type="submit" variant="text">
+        <Button className="px-[12px]!" type="submit" variant="outlined">
           Log Out
         </Button>
       </form>
     </FormActionBoundary>
   ) : (
     <div className="flex gap-[12px]">
-      <Link className="px-[12px]!" href={ROUTES.logIn} variant="text">
+      <Link className="px-[12px]!" href={ROUTES.logIn} variant="ghost">
         Log In
       </Link>
       <Link className="px-[12px]!" href={ROUTES.signUp} variant="primary">
