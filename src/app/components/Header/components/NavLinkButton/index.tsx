@@ -14,7 +14,12 @@ const Component: React.FC<Props> = ({ children }) => {
   }, []);
 
   return (
-    <Button onClick={handleClick} type="button" variant="ghost">
+    <Button
+      className="flex items-center gap-[8px]"
+      onClick={handleClick}
+      type="button"
+      variant="ghost"
+    >
       {children}
     </Button>
   );

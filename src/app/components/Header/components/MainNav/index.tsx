@@ -1,9 +1,23 @@
 import { clsx } from 'clsx';
+import Image, { type StaticImageData } from 'next/image';
 import { memo } from 'react';
 
 import { NavLinkButton } from '@/app/components/Header/components/NavLinkButton';
+import bookMarkedIcon from '@/assets/icons/book-marked.svg';
+import compassIcon from '@/assets/icons/compass.svg';
 
-const NAV_LINKS = ['My Books', 'Browse'];
+const NAV_LINKS = [
+  {
+    icon: bookMarkedIcon as StaticImageData,
+    iconAlt: 'Marked book',
+    name: 'My Books',
+  },
+  {
+    icon: compassIcon as StaticImageData,
+    iconAlt: 'Compass',
+    name: 'Browse',
+  },
+];
 
 type NavOrientation = 'horizontal' | 'vertical';
 
@@ -21,8 +35,11 @@ const Component: React.FC<Props> = ({ className, orientation }) => (
   <nav aria-label="Main" className={className}>
     <ul className={clsx(CLASS_NAMES[orientation], 'flex')}>
       {NAV_LINKS.map((navLink) => (
-        <li key={navLink}>
-          <NavLinkButton>{navLink}</NavLinkButton>
+        <li key={navLink.name}>
+          <NavLinkButton>
+            <Image alt={navLink.iconAlt} className="size-[18px]" src={navLink.icon} />
+            {navLink.name}
+          </NavLinkButton>
         </li>
       ))}
     </ul>
