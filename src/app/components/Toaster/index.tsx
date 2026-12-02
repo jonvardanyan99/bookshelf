@@ -31,12 +31,12 @@ const Component: React.FC = () => (
     toastOptions={{
       classNames: {
         closeButton:
-          'order-last h-[36px] rounded-[8px] px-[16px] text-body whitespace-nowrap transition-colors hover:bg-gray-light active:text-primary',
+          'order-last ml-auto h-[36px] rounded-[8px] px-[16px] text-body whitespace-nowrap transition-colors hover:bg-gray-light active:text-primary',
         error: 'border-error',
         success: 'border-success',
         title: 'text-subtitle',
         toast:
-          'flex items-center gap-[12px] rounded-[8px] border bg-white p-[8px_16px] shadow-lifted',
+          'flex w-(--width) items-center gap-[12px] rounded-[8px] border bg-white p-[8px_16px] shadow-lifted data-[expanded=false]:data-[front=false]:*:opacity-0',
       },
       closeButtonAriaLabel: 'Dismiss',
       unstyled: true,
