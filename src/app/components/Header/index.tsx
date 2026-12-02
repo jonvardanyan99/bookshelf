@@ -2,7 +2,8 @@ import Image, { type StaticImageData } from 'next/image';
 import { memo, Suspense } from 'react';
 
 import { Account } from '@/app/components/Header/components/Account';
-import { NavLinkButton } from '@/app/components/Header/components/NavLinkButton';
+import { HeaderMenu } from '@/app/components/Header/components/HeaderMenu';
+import { MainNav } from '@/app/components/Header/components/MainNav';
 import { SearchButton } from '@/app/components/Header/components/SearchButton';
 import icon from '@/app/icon.svg';
 import { Link } from '@/components/Link';
@@ -10,10 +11,8 @@ import { Loader } from '@/components/Loader';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
 
-const NAV_LINKS = ['My Books', 'Browse'];
-
 const Component: React.FC = () => (
-  <header className="sticky top-0 z-2 mb-[12px] flex flex-wrap items-center gap-[16px] border-b border-gray-light bg-linear-to-b from-white to-beige p-[12px] shadow-raised">
+  <header className="sticky top-0 z-2 mb-[12px] flex items-center justify-between gap-[16px] border-b border-gray-light bg-linear-to-b from-white to-beige p-[12px] shadow-raised">
     <Link className="group flex items-center gap-[8px]" href={ROUTES.home} variant="plain">
       <Image
         alt="Bookshelf logo"
@@ -27,21 +26,22 @@ const Component: React.FC = () => (
         Bookshelf
       </Typography>
     </Link>
-    <nav aria-label="Main" className="flex-1">
-      <ul className="flex">
-        {NAV_LINKS.map((navLink) => (
-          <li key={navLink}>
-            <NavLinkButton>{navLink}</NavLinkButton>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <search className="flex-1">
-      <SearchButton />
-    </search>
-    <Suspense fallback={<Loader className="px-[76px]" />}>
-      <Account />
-    </Suspense>
+    <div className="hidden flex-1 items-center gap-[16px] md:flex">
+      <MainNav className="flex-1" orientation="horizontal" />
+      <search className="flex-1">
+        <SearchButton />
+      </search>
+      <Suspense fallback={<Loader className="px-[76px]" />}>
+        <Account />
+      </Suspense>
+    </div>
+    <HeaderMenu
+      account={
+        <Suspense fallback={<Loader className="px-[76px]" />}>
+          <Account />
+        </Suspense>
+      }
+    />
   </header>
 );
 
