@@ -9,7 +9,7 @@ const ICON_CLASS_NAME = 'size-[20px]';
 
 const Component: React.FC = () => (
   <SonnerToaster
-    className="z-4! font-[inherit]!"
+    className="z-5! font-[inherit]!"
     closeButton
     duration={5000}
     gap={12}
