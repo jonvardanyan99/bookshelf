@@ -30,7 +30,7 @@ const LINK_GROUPS = [
 ];
 
 const Component: React.FC = () => (
-  <footer className="grid grid-cols-2 gap-[24px] p-[40px_20px] sm:grid-cols-4">
+  <footer className="mx-auto grid w-fit grid-cols-2 gap-[24px_48px] p-[40px_20px] sm:grid-cols-4 md:gap-[80px]">
     {LINK_GROUPS.map((linkGroup) => (
       <div key={linkGroup.title}>
         <Typography className="mb-[12px] text-caption!" variant="h2">
