@@ -24,7 +24,7 @@ const Component: React.FC = async () => {
     </FormActionBoundary>
   ) : (
     <div className="flex gap-[12px]">
-      <Link className="px-[12px]!" href={ROUTES.logIn} variant="ghost">
+      <Link className="px-[12px]!" href={ROUTES.logIn} variant="outlined">
         Log In
       </Link>
       <Link className="px-[12px]!" href={ROUTES.signUp} variant="primary">
