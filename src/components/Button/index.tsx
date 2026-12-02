@@ -8,20 +8,22 @@ import { Loader } from '@/components/Loader';
 
 type ButtonType = 'button' | 'submit';
 
-type Variant = 'outlined' | 'primary' | 'text';
+type Variant = 'ghost' | 'icon' | 'outlined' | 'primary';
 
-const CLASS_NAMES: Record<Variant, string> = {
+const VARIANT_CLASS_NAMES: Record<Variant, string> = {
+  ghost: 'hover:bg-gray-light active:text-primary',
+  icon: 'hover:bg-gray-light active:text-primary',
   outlined:
     'border border-gray-light bg-white hover:border-gray hover:bg-beige active:bg-gray-light',
   primary:
     'border border-primary bg-primary text-white shadow-raised hover:bg-secondary hover:shadow-lifted active:shadow-none',
-  text: 'hover:bg-gray-light active:text-primary',
 };
 
 const LOADER_CLASS_NAMES: Record<Variant, string> = {
+  ghost: 'text-black',
+  icon: 'text-black',
   outlined: 'text-black',
   primary: 'text-white',
-  text: 'text-black',
 };
 
 interface Props extends React.ComponentProps<'button'> {
@@ -45,10 +47,14 @@ const Component: React.FC<Props> = ({
       {...buttonProps}
       aria-busy={isSubmitting}
       className={clsx(
-        CLASS_NAMES[variant],
+        VARIANT_CLASS_NAMES[variant],
         className,
-        'relative h-[36px] rounded-[8px] px-[16px] text-body whitespace-nowrap transition',
-        { 'text-transparent!': isSubmitting },
+        'relative rounded-[8px] text-body whitespace-nowrap transition',
+        {
+          'flex size-[36px] items-center justify-center': variant === 'icon',
+          'h-[36px] px-[16px]': variant !== 'icon',
+          'text-transparent!': isSubmitting,
+        },
       )}
       disabled={disabled === true || isSubmitting}
       type={type === 'submit' ? 'submit' : 'button'}
