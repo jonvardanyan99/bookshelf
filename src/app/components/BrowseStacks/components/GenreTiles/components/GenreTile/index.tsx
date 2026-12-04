@@ -5,6 +5,7 @@ import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
 import type { Genre } from '@/types/models';
+import { getRouteWithParams } from '@/utils/routes';
 
 interface Props {
   genre: Genre;
@@ -12,8 +13,7 @@ interface Props {
 }
 
 const Component: React.FC<Props> = ({ genre, isActive }) => {
-  const genreSearchParams = new URLSearchParams({ stack: genre.slug });
-  const genreHref = `${ROUTES.home}?${genreSearchParams.toString()}`;
+  const genreHref = getRouteWithParams(ROUTES.home, { stack: genre.slug });
 
   return (
     <li className="w-[120px] shrink-0">
