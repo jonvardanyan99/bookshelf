@@ -1,19 +1,14 @@
 'use client';
 
-import { clsx } from 'clsx';
-import Image, { type StaticImageData } from 'next/image';
 import { memo, useCallback } from 'react';
 import {
-  Sheet,
   SheetBackdrop,
-  SheetContent,
   type SheetContentProps,
   SheetOverlay,
   type SheetOverlayProps,
 } from 'react-aria-components';
 
-import closeIcon from '@/assets/icons/x.svg';
-import { Button } from '@/components/Button';
+import { ModalPanel } from '@/components/Modal/components/ModalPanel';
 
 interface Props extends Omit<
   SheetOverlayProps,
@@ -42,39 +37,12 @@ const Component: React.FC<Props> = ({
     [onClose],
   );
 
-  const handleCloseOnLinkClick = useCallback(
-    (event: React.MouseEvent<HTMLElement>) => {
-      const isLinkClick = event.target instanceof Element && event.target.closest('a') !== null;
-
-      if (isLinkClick) {
-        onClose();
-      }
-    },
-    [onClose],
-  );
-
   return (
     <SheetOverlay {...sheetOverlayProps} className="z-4" onOpenChange={handleOpenChange}>
       <SheetBackdrop className="bg-black/40" swipeAnimation="fade-in" />
-      <Sheet
-        className={clsx(
-          className,
-          'border-gray-light bg-white shadow-lifted data-[position=right]:border-l',
-        )}
-      >
-        <SheetContent aria-label={ariaLabel} className="p-[12px]" onClick={handleCloseOnLinkClick}>
-          <Button
-            aria-label="Close"
-            className="mb-[16px] ml-auto"
-            onClick={onClose}
-            type="button"
-            variant="icon"
-          >
-            <Image alt="Close" className="size-[20px]" src={closeIcon as StaticImageData} />
-          </Button>
-          {children}
-        </SheetContent>
-      </Sheet>
+      <ModalPanel aria-label={ariaLabel} className={className} onClose={onClose}>
+        {children}
+      </ModalPanel>
     </SheetOverlay>
   );
 };
