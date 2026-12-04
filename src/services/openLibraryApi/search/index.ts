@@ -1,13 +1,15 @@
-import { fetchOpenLibrary } from '@/services/openLibrary';
+import { fetchOpenLibraryApi } from '@/services/openLibraryApi';
 import type {
   SearchWorkByIdResponse,
   SearchWorkByIdVariables,
+  SearchWorksByTextResponse,
+  SearchWorksByTextVariables,
   SearchWorksResponse,
   SearchWorksVariables,
-} from '@/services/openLibrary/search/types';
+} from '@/services/openLibraryApi/search/types';
 
 export const searchWorks = ({ limit = 20, query, sort = 'trending' }: SearchWorksVariables) =>
-  fetchOpenLibrary<SearchWorksResponse>('/search.json', {
+  fetchOpenLibraryApi<SearchWorksResponse>('/search.json', {
     fields: 'author_name,cover_i,key,title',
     has_fulltext: 'true',
     limit: String(limit),
@@ -16,8 +18,17 @@ export const searchWorks = ({ limit = 20, query, sort = 'trending' }: SearchWork
     sort,
   });
 
+export const searchWorksByText = ({ limit, page, query }: SearchWorksByTextVariables) =>
+  fetchOpenLibraryApi<SearchWorksByTextResponse>('/search.json', {
+    fields: 'author_name,cover_i,first_publish_year,key,title',
+    limit: String(limit),
+    page: String(page),
+    // eslint-disable-next-line id-length -- the Search API names its query parameter `q`
+    q: query,
+  });
+
 export const searchWorkById = ({ workId }: SearchWorkByIdVariables) =>
-  fetchOpenLibrary<SearchWorkByIdResponse>('/search.json', {
+  fetchOpenLibraryApi<SearchWorkByIdResponse>('/search.json', {
     fields: 'cover_i',
     limit: '1',
     // eslint-disable-next-line id-length -- the Search API names its query parameter `q`

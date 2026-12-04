@@ -1,10 +1,8 @@
-import type { SearchSort } from '@/services/openLibrary/search/types';
+import type { SearchSort } from '@/services/openLibraryApi/search/types';
 
 export type ToastType = 'error' | 'success';
 
 export type CoverSize = 'L' | 'M' | 'S';
-
-export type BookCoverSize = 'large' | 'medium' | 'small';
 
 export interface Subgenre {
   name: string;
@@ -22,8 +20,8 @@ export interface Genre {
   title: string;
 }
 
-export interface OpenLibraryResult<OpenLibraryResponse> {
-  data: OpenLibraryResponse | null;
+export interface ApiResult<ApiResponse> {
+  data: ApiResponse | null;
   status: number | null;
 }
 

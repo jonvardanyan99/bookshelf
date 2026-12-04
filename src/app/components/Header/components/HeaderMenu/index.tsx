@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 
 import { MainNav } from '@/app/components/Header/components/MainNav';
 import { SearchButton } from '@/app/components/Header/components/SearchButton';
+import { SearchModal } from '@/app/components/Header/components/SearchModal';
 import menuIcon from '@/assets/icons/menu.svg';
 import { Button } from '@/components/Button';
 import { Modal } from '@/components/Modal';
@@ -17,6 +18,7 @@ interface Props {
 
 const Component: React.FC<Props> = ({ account }) => {
   const [menuModalVisible, setMenuModalVisible] = useState(false);
+  const [searchModalVisible, setSearchModalVisible] = useState(false);
 
   const showMenuModal = useCallback(() => {
     setMenuModalVisible(true);
@@ -25,6 +27,19 @@ const Component: React.FC<Props> = ({ account }) => {
   const hideMenuModal = useCallback(() => {
     setMenuModalVisible(false);
   }, []);
+
+  const showSearchModal = useCallback(() => {
+    setSearchModalVisible(true);
+  }, []);
+
+  const hideSearchModal = useCallback(() => {
+    setSearchModalVisible(false);
+  }, []);
+
+  const handleSearchClick = useCallback(() => {
+    hideMenuModal();
+    showSearchModal();
+  }, [hideMenuModal, showSearchModal]);
 
   useEffect(() => {
     if (!menuModalVisible) {
@@ -59,11 +74,12 @@ const Component: React.FC<Props> = ({ account }) => {
         position="right"
       >
         <search className="mb-[16px]">
-          <SearchButton />
+          <SearchButton onClick={handleSearchClick} />
         </search>
         <MainNav className="mb-[16px]" orientation="vertical" />
         {account}
       </Modal>
+      <SearchModal isOpen={searchModalVisible} onClose={hideSearchModal} />
     </div>
   );
 };

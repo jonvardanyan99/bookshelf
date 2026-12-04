@@ -48,8 +48,9 @@ const CODE_RULES = [
     pattern: /\bhref=\{?["'`]\/(?!\/)/,
   },
   {
-    exemptFile: 'src/services/openlibrary/index.ts',
-    message: 'API calls go through fetchOpenLibrary in @/services/openLibrary.',
+    exemptFiles: ['src/services/bookshelfapi/index.ts', 'src/services/openlibraryapi/index.ts'],
+    message:
+      "API calls go through their service's shared request helper (fetchOpenLibraryApi, fetchBookshelfApi).",
     pattern: /\bfetch\(/,
   },
   {
@@ -73,6 +74,7 @@ if (projectRelativePath.startsWith('src/') && /\.(?:css|tsx?)$/.test(projectRela
   const brokenRules = CODE_RULES.filter(
     (codeRule) =>
       codeRule.exemptFile !== projectRelativePath &&
+      !codeRule.exemptFiles?.includes(projectRelativePath) &&
       (!codeRule.extensions || codeRule.extensions.test(projectRelativePath)) &&
       codeRule.pattern.test(incomingText),
   );

@@ -15,6 +15,23 @@ export interface SearchWorksResponse {
   }[];
 }
 
+export interface SearchWorksByTextVariables {
+  limit: number;
+  page: number;
+  query: string;
+}
+
+export interface SearchWorksByTextResponse {
+  docs: {
+    author_name?: string[];
+    cover_i?: number;
+    first_publish_year?: number;
+    key: string;
+    title: string;
+  }[];
+  numFound: number;
+}
+
 export interface SearchWorkByIdVariables {
   workId: string;
 }

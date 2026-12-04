@@ -3,8 +3,8 @@ import { memo, Suspense } from 'react';
 
 import { Account } from '@/app/components/Header/components/Account';
 import { HeaderMenu } from '@/app/components/Header/components/HeaderMenu';
+import { HeaderSearch } from '@/app/components/Header/components/HeaderSearch';
 import { MainNav } from '@/app/components/Header/components/MainNav';
-import { SearchButton } from '@/app/components/Header/components/SearchButton';
 import icon from '@/app/icon.svg';
 import { Link } from '@/components/Link';
 import { Loader } from '@/components/Loader';
@@ -28,9 +28,7 @@ const Component: React.FC = () => (
     </Link>
     <div className="hidden flex-1 items-center gap-[16px] md:flex">
       <MainNav className="flex-1" orientation="horizontal" />
-      <search className="flex-1">
-        <SearchButton />
-      </search>
+      <HeaderSearch />
       <Suspense fallback={<Loader className="px-[76px]" />}>
         <Account />
       </Suspense>
