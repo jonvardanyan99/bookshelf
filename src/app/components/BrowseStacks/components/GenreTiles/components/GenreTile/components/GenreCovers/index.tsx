@@ -4,7 +4,7 @@ import { memo } from 'react';
 import { BookCover } from '@/components/BookCover';
 import { ServerToast } from '@/components/ServerToast';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
-import { getSubject } from '@/services/openLibrary/subjects';
+import { fetchSubject } from '@/services/openLibraryApi/subjects';
 import type { Genre } from '@/types/models';
 
 const FAN_CLASS_NAMES = [
@@ -18,7 +18,7 @@ interface Props {
 }
 
 const Component: React.FC<Props> = async ({ coversSubject }) => {
-  const coversResult = await getSubject({ subject: coversSubject });
+  const coversResult = await fetchSubject({ subject: coversSubject });
 
   if (!coversResult.data) {
     return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;

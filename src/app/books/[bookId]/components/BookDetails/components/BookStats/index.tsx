@@ -4,19 +4,19 @@ import { RatingStars } from '@/app/books/[bookId]/components/BookDetails/compone
 import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
-import { getWorkBookshelves, getWorkRatings } from '@/services/openLibrary/works';
-import type { GetWorkVariables } from '@/services/openLibrary/works/types';
+import { fetchWorkBookshelves, fetchWorkRatings } from '@/services/openLibraryApi/works';
+import type { FetchWorkVariables } from '@/services/openLibraryApi/works/types';
 
 const formatCount = (count: number) => count.toLocaleString('en-US');
 
 interface Props {
-  bookId: GetWorkVariables['workId'];
+  bookId: FetchWorkVariables['workId'];
 }
 
 const Component: React.FC<Props> = async ({ bookId }) => {
   const [ratingsResult, readingLogResult] = await Promise.all([
-    getWorkRatings({ workId: bookId }),
-    getWorkBookshelves({ workId: bookId }),
+    fetchWorkRatings({ workId: bookId }),
+    fetchWorkBookshelves({ workId: bookId }),
   ]);
 
   if (!ratingsResult.data || !readingLogResult.data) {

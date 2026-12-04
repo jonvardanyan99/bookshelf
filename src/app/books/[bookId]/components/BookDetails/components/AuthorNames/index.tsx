@@ -3,14 +3,16 @@ import { memo } from 'react';
 import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
-import { getAuthor } from '@/services/openLibrary/authors';
+import { fetchAuthor } from '@/services/openLibraryApi/authors';
 
 interface Props {
   authorKeys: string[];
 }
 
 const Component: React.FC<Props> = async ({ authorKeys }) => {
-  const authorResults = await Promise.all(authorKeys.map((authorKey) => getAuthor({ authorKey })));
+  const authorResults = await Promise.all(
+    authorKeys.map((authorKey) => fetchAuthor({ authorKey })),
+  );
   const isOpenLibraryUnavailable = authorResults.some(
     (authorResult) => !authorResult.data && authorResult.status !== 404,
   );

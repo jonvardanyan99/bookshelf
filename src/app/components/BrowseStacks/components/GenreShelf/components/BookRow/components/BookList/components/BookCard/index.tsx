@@ -4,7 +4,7 @@ import { BookCover } from '@/components/BookCover';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
-import type { SearchWorksResponse } from '@/services/openLibrary/search/types';
+import type { SearchWorksResponse } from '@/services/openLibraryApi/search/types';
 import { getBookId } from '@/utils/bookRecords';
 
 interface Props {

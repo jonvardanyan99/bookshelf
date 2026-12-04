@@ -3,7 +3,7 @@ import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 
 import { ROUTES } from '@/constants/routes';
-import { getWork } from '@/services/openLibrary/works';
+import { fetchWork } from '@/services/openLibraryApi/works';
 import { getBookId, isBook, isBookId, isMergedBook } from '@/utils/bookRecords';
 
 export const getBookOrExit = async (bookId: string) => {
@@ -11,7 +11,7 @@ export const getBookOrExit = async (bookId: string) => {
     notFound();
   }
 
-  const bookResult = await getWork({ workId: bookId });
+  const bookResult = await fetchWork({ workId: bookId });
 
   if (bookResult.status === 404) {
     notFound();

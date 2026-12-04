@@ -1,11 +1,11 @@
 import { cacheLife } from 'next/cache';
 
-import type { OpenLibraryResult } from '@/types/models';
+import type { ApiResult } from '@/types/models';
 
-export const fetchOpenLibrary = async <OpenLibraryResponse>(
+export const fetchOpenLibraryApi = async <OpenLibraryResponse>(
   path: string,
   searchParams: Record<string, string>,
-): Promise<OpenLibraryResult<OpenLibraryResponse>> => {
+): Promise<ApiResult<OpenLibraryResponse>> => {
   'use cache';
 
   try {

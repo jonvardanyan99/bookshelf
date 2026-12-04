@@ -1,4 +1,4 @@
-export interface GetWorkVariables {
+export interface FetchWorkVariables {
   workId: string;
 }
 
@@ -35,16 +35,16 @@ export interface DeletedWork {
   };
 }
 
-export type GetWorkResponse = DeletedWork | Work | WorkRedirect;
+export type FetchWorkResponse = DeletedWork | Work | WorkRedirect;
 
-export interface GetWorkRatingsResponse {
+export interface FetchWorkRatingsResponse {
   summary: {
     average: number | null;
     count: number;
   };
 }
 
-export interface GetWorkBookshelvesResponse {
+export interface FetchWorkBookshelvesResponse {
   counts: {
     already_read: number;
     currently_reading: number;

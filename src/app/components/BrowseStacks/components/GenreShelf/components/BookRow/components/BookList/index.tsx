@@ -4,7 +4,7 @@ import { BookCard } from '@/app/components/BrowseStacks/components/GenreShelf/co
 import { EmptyData } from '@/components/EmptyData';
 import { ServerToast } from '@/components/ServerToast';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
-import { searchWorks } from '@/services/openLibrary/search';
+import { searchWorks } from '@/services/openLibraryApi/search';
 import type { Subgenre } from '@/types/models';
 
 interface Props {

@@ -4,7 +4,7 @@ import { memo } from 'react';
 import starEmptyIcon from '@/assets/icons/star-empty.svg';
 import starFullIcon from '@/assets/icons/star-full.svg';
 import starHalfIcon from '@/assets/icons/star-half.svg';
-import type { GetWorkRatingsResponse } from '@/services/openLibrary/works/types';
+import type { FetchWorkRatingsResponse } from '@/services/openLibraryApi/works/types';
 
 const MAX_RATING = 5;
 
@@ -15,7 +15,7 @@ const STAR_ICONS = {
 };
 
 interface Props {
-  average: NonNullable<GetWorkRatingsResponse['summary']['average']>;
+  average: NonNullable<FetchWorkRatingsResponse['summary']['average']>;
 }
 
 const Component: React.FC<Props> = ({ average }) => {

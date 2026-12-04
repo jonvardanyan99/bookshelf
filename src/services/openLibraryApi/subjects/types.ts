@@ -1,9 +1,9 @@
-export interface GetSubjectVariables {
+export interface FetchSubjectVariables {
   limit?: number;
   subject: string;
 }
 
-export interface GetSubjectResponse {
+export interface FetchSubjectResponse {
   works: {
     authors: {
       name: string;
