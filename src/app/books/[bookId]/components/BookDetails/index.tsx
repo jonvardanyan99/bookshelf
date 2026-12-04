@@ -1,10 +1,10 @@
 import { memo, Suspense } from 'react';
 
 import { AuthorNames } from '@/app/books/[bookId]/components/BookDetails/components/AuthorNames';
+import { BookDetailsCover } from '@/app/books/[bookId]/components/BookDetails/components/BookDetailsCover';
 import { BookStats } from '@/app/books/[bookId]/components/BookDetails/components/BookStats';
 import { ExpandablePreview } from '@/app/books/[bookId]/components/BookDetails/components/ExpandablePreview';
 import { ReactMarkdown } from '@/app/books/[bookId]/components/BookDetails/components/ReactMarkdown';
-import { BookCover } from '@/components/BookCover';
 import { EmptyData } from '@/components/EmptyData';
 import { Loader } from '@/components/Loader';
 import { ServerToast } from '@/components/ServerToast';
@@ -28,7 +28,6 @@ const Component: React.FC<Props> = async ({ params }) => {
     return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;
   }
 
-  const coverId = book.covers?.find((cover) => cover > 0);
   const description = (
     typeof book.description === 'string' ? book.description : book.description?.value
   )?.trim();
@@ -41,7 +40,9 @@ const Component: React.FC<Props> = async ({ params }) => {
       aria-labelledby={TITLE_ID}
       className="flex animate-fade-in flex-col gap-[24px] sm:flex-row"
     >
-      <BookCover bookId={bookId} coverId={coverId} size="large" title={book.title} />
+      <Suspense fallback={<Loader className="p-[142px_92px]" />}>
+        <BookDetailsCover bookId={bookId} covers={book.covers} title={book.title} />
+      </Suspense>
       <div className="flex flex-col gap-[24px] wrap-anywhere">
         <div className="flex flex-col gap-[4px]">
           <Typography className="text-h2!" id={TITLE_ID} variant="h1">
