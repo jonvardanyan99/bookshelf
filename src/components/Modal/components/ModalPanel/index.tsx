@@ -4,19 +4,33 @@ import { clsx } from 'clsx';
 import Image, { type StaticImageData } from 'next/image';
 import { memo, useCallback } from 'react';
 import { usePreventScroll } from 'react-aria';
-import { Sheet, SheetContent, type SheetContentProps } from 'react-aria-components';
+import { Dialog, type DialogProps, Modal } from 'react-aria-components';
 
 import closeIcon from '@/assets/icons/x.svg';
 import { Button } from '@/components/Button';
+import type { ModalPosition } from '@/components/Modal';
 
 interface Props {
-  'aria-label': NonNullable<SheetContentProps['aria-label']>;
+  'aria-label': NonNullable<DialogProps['aria-label']>;
   children: React.ReactNode;
   className?: string;
   onClose: () => void;
+  position: ModalPosition;
 }
 
-const Component: React.FC<Props> = ({ 'aria-label': ariaLabel, children, className, onClose }) => {
+const CLASS_NAMES: Record<ModalPosition, string> = {
+  right:
+    'border-l motion-safe:data-entering:translate-x-full motion-safe:data-exiting:translate-x-full',
+  top: 'min-h-0 max-w-full rounded-[12px] border motion-safe:data-entering:scale-95 motion-safe:data-exiting:scale-95',
+};
+
+const Component: React.FC<Props> = ({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  onClose,
+  position,
+}) => {
   usePreventScroll();
 
   const handleCloseOnLinkClick = useCallback(
@@ -31,13 +45,14 @@ const Component: React.FC<Props> = ({ 'aria-label': ariaLabel, children, classNa
   );
 
   return (
-    <Sheet
+    <Modal
       className={clsx(
         className,
-        'border-gray-light bg-white shadow-lifted data-[position=right]:border-l data-[position=top]:mt-[48px] data-[position=top]:mb-[12px] data-[position=top]:min-h-0 data-[position=top]:max-w-[calc(100%-24px)] data-[position=top]:rounded-[12px] data-[position=top]:border',
+        CLASS_NAMES[position],
+        'border-gray-light bg-white shadow-lifted transition-transform',
       )}
     >
-      <SheetContent
+      <Dialog
         aria-label={ariaLabel}
         className="flex h-full flex-col p-[12px]"
         onClick={handleCloseOnLinkClick}
@@ -52,8 +67,8 @@ const Component: React.FC<Props> = ({ 'aria-label': ariaLabel, children, classNa
           <Image alt="Close" className="size-[20px]" src={closeIcon as StaticImageData} />
         </Button>
         {children}
-      </SheetContent>
-    </Sheet>
+      </Dialog>
+    </Modal>
   );
 };
 

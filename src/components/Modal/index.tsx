@@ -1,32 +1,37 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { memo, useCallback } from 'react';
-import {
-  SheetBackdrop,
-  type SheetContentProps,
-  SheetOverlay,
-  type SheetOverlayProps,
-} from 'react-aria-components';
+import { type DialogProps, ModalOverlay, type ModalOverlayProps } from 'react-aria-components';
 
 import { ModalPanel } from '@/components/Modal/components/ModalPanel';
 
+export type ModalPosition = 'right' | 'top';
+
 interface Props extends Omit<
-  SheetOverlayProps,
+  ModalOverlayProps,
   'children' | 'className' | 'defaultOpen' | 'onOpenChange'
 > {
-  'aria-label': NonNullable<SheetContentProps['aria-label']>;
+  'aria-label': NonNullable<DialogProps['aria-label']>;
   children: React.ReactNode;
   className?: string;
-  isOpen: NonNullable<SheetOverlayProps['isOpen']>;
+  isOpen: NonNullable<ModalOverlayProps['isOpen']>;
   onClose: () => void;
+  position: ModalPosition;
 }
+
+const CLASS_NAMES: Record<ModalPosition, string> = {
+  right: 'justify-end',
+  top: 'flex-col items-center p-[48px_12px_12px_12px]',
+};
 
 const Component: React.FC<Props> = ({
   'aria-label': ariaLabel,
   children,
   className,
   onClose,
-  ...sheetOverlayProps
+  position,
+  ...modalOverlayProps
 }) => {
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
@@ -38,12 +43,24 @@ const Component: React.FC<Props> = ({
   );
 
   return (
-    <SheetOverlay {...sheetOverlayProps} className="z-4" onOpenChange={handleOpenChange}>
-      <SheetBackdrop className="bg-black/40" swipeAnimation="fade-in" />
-      <ModalPanel aria-label={ariaLabel} className={className} onClose={onClose}>
+    <ModalOverlay
+      {...modalOverlayProps}
+      className={clsx(
+        CLASS_NAMES[position],
+        'fixed inset-0 z-4 flex bg-black/40 transition-opacity data-entering:opacity-0 data-exiting:opacity-0',
+      )}
+      isDismissable
+      onOpenChange={handleOpenChange}
+    >
+      <ModalPanel
+        aria-label={ariaLabel}
+        className={className}
+        onClose={onClose}
+        position={position}
+      >
         {children}
       </ModalPanel>
-    </SheetOverlay>
+    </ModalOverlay>
   );
 };
 
