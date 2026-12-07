@@ -11,7 +11,7 @@ const Component: React.FC<Props> = ({ className, ...inputProps }) => (
     <Image alt="Magnifying glass" className="size-[18px]" src={searchIcon as StaticImageData} />
     <input
       {...inputProps}
-      className="h-[36px] flex-1 rounded-[8px] border border-gray-light bg-white px-[12px] text-body transition-colors placeholder:text-gray hover:border-gray focus:border-primary"
+      className="h-[36px] flex-1 rounded-[8px] border border-gray-light bg-white px-[12px] text-body transition-colors placeholder:text-gray hover:border-gray focus:border-2 focus:border-primary focus:px-[11px]"
       type="search"
     />
   </div>
