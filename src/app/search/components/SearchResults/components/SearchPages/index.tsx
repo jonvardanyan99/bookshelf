@@ -1,5 +1,8 @@
+import Image, { type StaticImageData } from 'next/image';
 import { memo } from 'react';
 
+import chevronLeftIcon from '@/assets/icons/chevron-left.svg';
+import chevronRightIcon from '@/assets/icons/chevron-right.svg';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
@@ -18,7 +21,12 @@ interface Props {
 const Component: React.FC<Props> = ({ currentPage, pageCount, query }) => (
   <nav aria-label="Search result pages" className="mt-[24px] flex items-center gap-[16px]">
     {currentPage > 1 && (
-      <Link href={getPageHref(query, currentPage - 1)} variant="outlined">
+      <Link className="gap-[8px]" href={getPageHref(query, currentPage - 1)} variant="outlined">
+        <Image
+          alt="Chevron left"
+          className="size-[18px]"
+          src={chevronLeftIcon as StaticImageData}
+        />
         Previous
       </Link>
     )}
@@ -26,8 +34,13 @@ const Component: React.FC<Props> = ({ currentPage, pageCount, query }) => (
       Page {currentPage.toLocaleString('en-US')} of {pageCount.toLocaleString('en-US')}
     </Typography>
     {currentPage < pageCount && (
-      <Link href={getPageHref(query, currentPage + 1)} variant="outlined">
+      <Link className="gap-[8px]" href={getPageHref(query, currentPage + 1)} variant="outlined">
         Next
+        <Image
+          alt="Chevron right"
+          className="size-[18px]"
+          src={chevronRightIcon as StaticImageData}
+        />
       </Link>
     )}
   </nav>

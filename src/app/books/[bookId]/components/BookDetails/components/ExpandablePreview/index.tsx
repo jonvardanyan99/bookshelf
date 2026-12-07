@@ -1,8 +1,10 @@
 'use client';
 
 import { clsx } from 'clsx';
+import Image, { type StaticImageData } from 'next/image';
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import chevronDownIcon from '@/assets/icons/chevron-down.svg';
 import { Button } from '@/components/Button';
 
 interface Props {
@@ -70,12 +72,19 @@ const Component: React.FC<Props> = ({
         <Button
           aria-controls={contentId}
           aria-expanded={isExpanded}
-          className="mt-[24px]"
+          className="mt-[24px] flex items-center gap-[8px]"
           onClick={handleToggleClick}
           type="button"
           variant="outlined"
         >
           {isExpanded ? collapseLabel : expandLabel}
+          <Image
+            alt={isExpanded ? 'Chevron up' : 'Chevron down'}
+            className={clsx('size-[18px] transition-transform motion-reduce:transition-none', {
+              'rotate-180': isExpanded,
+            })}
+            src={chevronDownIcon as StaticImageData}
+          />
         </Button>
       )}
     </div>

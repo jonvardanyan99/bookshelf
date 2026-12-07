@@ -19,7 +19,7 @@ const Component: React.FC = () => {
       variant="primary"
     >
       Become a Librarian
-      <Image alt="Arrow" className="size-[16px]" src={arrowRightIcon as StaticImageData} />
+      <Image alt="Arrow right" className="size-[16px]" src={arrowRightIcon as StaticImageData} />
     </Button>
   );
 };

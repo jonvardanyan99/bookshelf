@@ -2,10 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Form from 'next/form';
+import Image, { type StaticImageData } from 'next/image';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
 import { SearchInput } from '@/app/components/Header/components/SearchModal/components/BookSearch/components/SearchInput';
+import arrowRightIcon from '@/assets/icons/arrow-right.svg';
 import { EmptyData } from '@/components/EmptyData';
 import { Link } from '@/components/Link';
 import { Loader } from '@/components/Loader';
@@ -109,8 +111,13 @@ const Component: React.FC<Props> = ({ inputValue, onInputValueChange, onSubmit }
       )}
       {hasMoreBooks && (
         <div className="mt-[12px] flex justify-end border-t border-gray-light pt-[12px]">
-          <Link href={allBooksHref} variant="primary">
+          <Link className="gap-[8px]" href={allBooksHref} variant="primary">
             See all {bookCount.toLocaleString('en-US')} books
+            <Image
+              alt="Arrow right"
+              className="size-[18px]"
+              src={arrowRightIcon as StaticImageData}
+            />
           </Link>
         </div>
       )}
