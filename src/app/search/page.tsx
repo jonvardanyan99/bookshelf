@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <section aria-labelledby={TITLE_ID}>
-      <Typography className="mb-[12px]" id={TITLE_ID} variant="h1">
+      <Typography className="mb-[12px] text-h2!" id={TITLE_ID} variant="h1">
         Search results
       </Typography>
       <Suspense fallback={<Loader className="py-[144px]" size="large" />}>

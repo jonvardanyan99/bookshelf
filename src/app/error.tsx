@@ -10,7 +10,7 @@ const TITLE_ID = 'error-title';
 export default function ErrorPage({ retry }: ErrorInfo) {
   return (
     <section aria-labelledby={TITLE_ID} className="max-w-standalone-page">
-      <Typography className="mb-[12px]" id={TITLE_ID} variant="h1">
+      <Typography className="mb-[12px] text-h2! md:text-h1!" id={TITLE_ID} variant="h1">
         Something went wrong
       </Typography>
       <Typography className="mb-[24px]" variant="body">
