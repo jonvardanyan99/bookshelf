@@ -21,7 +21,7 @@ export interface SearchWorksByTextVariables {
   query: string;
 }
 
-export interface SearchWorksByTextResponse {
+export interface WorkSearchResults {
   docs: {
     author_name?: string[];
     cover_i?: number;
@@ -32,6 +32,8 @@ export interface SearchWorksByTextResponse {
   numFound: number;
 }
 
+export type SearchWorksByTextResponse = WorkSearchResults;
+
 export interface SearchWorkByIdVariables {
   workId: string;
 }
@@ -40,4 +42,30 @@ export interface SearchWorkByIdResponse {
   docs: {
     cover_i?: number;
   }[];
+}
+
+export interface SearchWorksByAuthorVariables {
+  authorId: string;
+  limit: number;
+  page: number;
+}
+
+export type SearchWorksByAuthorResponse = WorkSearchResults;
+
+export interface SearchAuthorsVariables {
+  limit: number;
+  page: number;
+  query: string;
+}
+
+export interface SearchAuthorsResponse {
+  docs: {
+    birth_date?: string;
+    death_date?: string;
+    key: string;
+    name: string;
+    top_work?: string;
+    work_count: number;
+  }[];
+  numFound: number;
 }

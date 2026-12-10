@@ -1,38 +1,25 @@
 import { memo } from 'react';
 
-import { SearchPages } from '@/app/search/components/SearchResults/components/SearchPages';
 import { EmptyData } from '@/components/EmptyData';
+import { Pagination } from '@/components/Pagination';
 import { SearchResultCard } from '@/components/SearchResultCard';
 import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
-import { MIN_SEARCH_QUERY_LENGTH, SEARCH_QUERY_PARAM } from '@/constants/search';
+import { ROUTES } from '@/constants/routes';
+import { SEARCH_QUERY_PARAM, SEARCH_TYPE_PARAM } from '@/constants/search';
+import { BOOK_SEARCH_TYPE } from '@/constants/searchTypes';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { searchWorksByText } from '@/services/openLibraryApi/search';
-import { isQueryLongEnough } from '@/utils/search';
+import type { SearchWorksByTextVariables } from '@/services/openLibraryApi/search/types';
 
 const RESULTS_PER_PAGE = 20;
 
 interface Props {
-  searchParams: PageProps<'/search'>['searchParams'];
+  currentPage: SearchWorksByTextVariables['page'];
+  query: SearchWorksByTextVariables['query'];
 }
 
-const Component: React.FC<Props> = async ({ searchParams }) => {
-  const { page, [SEARCH_QUERY_PARAM]: searchedText } = await searchParams;
-  const query = typeof searchedText === 'string' ? searchedText.trim() : '';
-
-  if (!isQueryLongEnough(query)) {
-    return (
-      <Typography className="text-gray" variant="subtitle">
-        Search for a book by its title, author or topic, using at least {MIN_SEARCH_QUERY_LENGTH}{' '}
-        characters.
-      </Typography>
-    );
-  }
-
-  const pageNumber = Number(page);
-  const isValidPage = typeof page === 'string' && Number.isInteger(pageNumber) && pageNumber >= 1;
-  const currentPage = isValidPage ? pageNumber : 1;
-
+const Component: React.FC<Props> = async ({ currentPage, query }) => {
   const searchResult = await searchWorksByText({
     limit: RESULTS_PER_PAGE,
     page: currentPage,
@@ -55,6 +42,10 @@ const Component: React.FC<Props> = async ({ searchParams }) => {
 
   const bookCount = searchResult.data.numFound;
   const pageCount = Math.ceil(bookCount / RESULTS_PER_PAGE);
+  const paginationSearchParams = {
+    [SEARCH_QUERY_PARAM]: query,
+    [SEARCH_TYPE_PARAM]: BOOK_SEARCH_TYPE.slug,
+  };
 
   return (
     <div className="animate-fade-in">
@@ -67,10 +58,16 @@ const Component: React.FC<Props> = async ({ searchParams }) => {
         ))}
       </ul>
       {pageCount > 1 && (
-        <SearchPages currentPage={currentPage} pageCount={pageCount} query={query} />
+        <Pagination
+          aria-label="Book result pages"
+          currentPage={currentPage}
+          pageCount={pageCount}
+          route={ROUTES.search}
+          searchParams={paginationSearchParams}
+        />
       )}
     </div>
   );
 };
 
-export const SearchResults = memo(Component);
+export const BookResults = memo(Component);

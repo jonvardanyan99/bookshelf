@@ -6,11 +6,11 @@ import Image, { type StaticImageData } from 'next/image';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
-import { SearchInput } from '@/app/components/Header/components/SearchModal/components/BookSearch/components/SearchInput';
 import arrowRightIcon from '@/assets/icons/arrow-right.svg';
 import { EmptyData } from '@/components/EmptyData';
 import { Link } from '@/components/Link';
 import { Loader } from '@/components/Loader';
+import { SearchInput } from '@/components/SearchInput';
 import { SearchResultCard } from '@/components/SearchResultCard';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';

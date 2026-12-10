@@ -4,11 +4,11 @@ import { BookCover } from '@/components/BookCover';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
-import type { SearchWorksByTextResponse } from '@/services/openLibraryApi/search/types';
+import type { WorkSearchResults } from '@/services/openLibraryApi/search/types';
 import { getBookId } from '@/utils/bookRecords';
 
 interface Props {
-  book: SearchWorksByTextResponse['docs'][number];
+  book: WorkSearchResults['docs'][number];
 }
 
 const Component: React.FC<Props> = ({ book }) => (
