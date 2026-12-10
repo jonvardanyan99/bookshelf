@@ -4,5 +4,5 @@ import type {
   FetchAuthorVariables,
 } from '@/services/openLibraryApi/authors/types';
 
-export const fetchAuthor = ({ authorKey }: FetchAuthorVariables) =>
-  fetchOpenLibraryApi<FetchAuthorResponse>(`${authorKey}.json`, {});
+export const fetchAuthor = ({ authorId }: FetchAuthorVariables) =>
+  fetchOpenLibraryApi<FetchAuthorResponse>(`/authors/${authorId}.json`, {});

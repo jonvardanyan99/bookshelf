@@ -8,6 +8,7 @@ import remarkGfm from 'remark-gfm';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
+import { isAuthorId } from '@/utils/authorRecords';
 import { isBookId } from '@/utils/bookRecords';
 
 const LIST_CLASS_NAME = 'flex flex-col gap-[12px] pl-[24px]';
@@ -62,11 +63,18 @@ const getMarkdownLinkHref = (href: string) => {
   }
 
   const linkUrl = new URL(href, process.env.OPEN_LIBRARY_URL);
-  const [, section, bookId] = linkUrl.pathname.split('/');
+  const [, section, recordId] = linkUrl.pathname.split('/');
   const isOpenLibraryLink = linkUrl.hostname === new URL(process.env.OPEN_LIBRARY_URL).hostname;
-  const isBookLink = isOpenLibraryLink && section === 'works' && isBookId(bookId);
 
-  return isBookLink ? ROUTES.book(bookId) : linkUrl.href;
+  if (isOpenLibraryLink && section === 'works' && isBookId(recordId)) {
+    return ROUTES.book(recordId);
+  }
+
+  if (isOpenLibraryLink && section === 'authors' && isAuthorId(recordId)) {
+    return ROUTES.author(recordId);
+  }
+
+  return linkUrl.href;
 };
 
 const renderHeadingAsParagraph: Components['h1'] = ({ children, id }) => (
@@ -112,22 +120,32 @@ const Component: React.FC<Options> = ({
   rehypePlugins,
   remarkPlugins,
   ...markdownProps
-}) => (
-  <div className="flex flex-col gap-[12px]">
-    <Markdown
-      allowedElements={ALLOWED_ELEMENTS}
-      components={{ ...MARKDOWN_COMPONENTS, ...components }}
-      rehypePlugins={[
-        rehypeRaw,
-        [rehypeSanitize, { ...defaultSchema, clobberPrefix: ID_PREFIX }],
-        ...(rehypePlugins ?? []),
-      ]}
-      remarkPlugins={[remarkBreaks, [remarkGfm, { singleTilde: false }], ...(remarkPlugins ?? [])]}
-      remarkRehypeOptions={{ clobberPrefix: '' }}
-      unwrapDisallowed
-      {...markdownProps}
-    />
-  </div>
-);
+}) => {
+  const mergedComponents = { ...MARKDOWN_COMPONENTS, ...components };
+  const mergedRehypePlugins: Options['rehypePlugins'] = [
+    rehypeRaw,
+    [rehypeSanitize, { ...defaultSchema, clobberPrefix: ID_PREFIX }],
+    ...(rehypePlugins ?? []),
+  ];
+  const mergedRemarkPlugins: Options['remarkPlugins'] = [
+    remarkBreaks,
+    [remarkGfm, { singleTilde: false }],
+    ...(remarkPlugins ?? []),
+  ];
+
+  return (
+    <div className="flex flex-col gap-[12px]">
+      <Markdown
+        allowedElements={ALLOWED_ELEMENTS}
+        components={mergedComponents}
+        rehypePlugins={mergedRehypePlugins}
+        remarkPlugins={mergedRemarkPlugins}
+        remarkRehypeOptions={{ clobberPrefix: '' }}
+        unwrapDisallowed
+        {...markdownProps}
+      />
+    </div>
+  );
+};
 
 export const ReactMarkdown = memo(Component);

@@ -3,10 +3,10 @@ import { memo, Suspense } from 'react';
 import { AuthorNames } from '@/app/books/[bookId]/components/BookDetails/components/AuthorNames';
 import { BookDetailsCover } from '@/app/books/[bookId]/components/BookDetails/components/BookDetailsCover';
 import { BookStats } from '@/app/books/[bookId]/components/BookDetails/components/BookStats';
-import { ExpandablePreview } from '@/app/books/[bookId]/components/BookDetails/components/ExpandablePreview';
-import { ReactMarkdown } from '@/app/books/[bookId]/components/BookDetails/components/ReactMarkdown';
 import { EmptyData } from '@/components/EmptyData';
+import { ExpandablePreview } from '@/components/ExpandablePreview';
 import { Loader } from '@/components/Loader';
+import { ReactMarkdown } from '@/components/ReactMarkdown';
 import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
@@ -43,26 +43,26 @@ const Component: React.FC<Props> = async ({ params }) => {
       <Suspense fallback={<Loader className="p-[142px_92px]" />}>
         <BookDetailsCover bookId={bookId} covers={book.covers} title={book.title} />
       </Suspense>
-      <div className="flex flex-col gap-[24px] wrap-anywhere">
-        <div className="flex flex-col gap-[4px]">
+      <div className="wrap-anywhere">
+        <div className="mb-[24px]">
           <Typography className="text-h2!" id={TITLE_ID} variant="h1">
             {book.title}
           </Typography>
           {authorKeys.length > 0 && (
-            <Suspense fallback={<Loader className="py-[4px]" />}>
+            <Suspense fallback={<Loader className="mt-[4px] py-[4px]" />}>
               <AuthorNames authorKeys={authorKeys} />
             </Suspense>
           )}
           {book.first_publish_date && (
-            <Typography className="text-gray" variant="subtitle">
+            <Typography className="mt-[4px] text-gray" variant="subtitle">
               First published in {book.first_publish_date}
             </Typography>
           )}
         </div>
-        <Suspense fallback={<Loader className="py-[31px]" />}>
+        <Suspense fallback={<Loader className="mb-[24px] py-[31px]" />}>
           <BookStats bookId={bookId} />
         </Suspense>
-        <section aria-labelledby={DESCRIPTION_TITLE_ID}>
+        <section aria-labelledby={DESCRIPTION_TITLE_ID} className="mb-[24px]">
           <Typography className="mb-[12px] text-h4!" id={DESCRIPTION_TITLE_ID} variant="h2">
             Description
           </Typography>

@@ -1,5 +1,6 @@
 export const ROUTES = {
-  book: (bookId: string) => `/books/${bookId}`,
+  author: (authorId: string) => `/authors/${authorId}` as const,
+  book: (bookId: string) => `/books/${bookId}` as const,
   booksApi: '/api/books',
   home: '/',
   logIn: '/account/login',

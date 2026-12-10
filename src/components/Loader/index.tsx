@@ -1,9 +1,9 @@
 import { clsx } from 'clsx';
 import { memo } from 'react';
 
-type LoaderSize = 'large' | 'medium' | 'small';
+import type { ComponentSize } from '@/types/models';
 
-const SIZE_CLASS_NAMES: Record<LoaderSize, string> = {
+const SIZE_CLASS_NAMES: Record<ComponentSize, string> = {
   large: 'size-[32px]',
   medium: 'size-[24px]',
   small: 'size-[16px]',
@@ -11,7 +11,7 @@ const SIZE_CLASS_NAMES: Record<LoaderSize, string> = {
 
 interface Props {
   className?: string;
-  size?: LoaderSize;
+  size?: ComponentSize;
 }
 
 const Component: React.FC<Props> = ({ className, size = 'small' }) => (

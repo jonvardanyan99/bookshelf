@@ -38,7 +38,7 @@ const Component: React.FC<Props> = async ({ bookId }) => {
   ];
 
   return (
-    <dl className="flex flex-wrap gap-[16px]">
+    <dl className="mb-[24px] flex flex-wrap gap-[16px]">
       {stats.map((stat) => (
         <div
           className="flex flex-col-reverse gap-[4px] rounded-[8px] border border-gray-light bg-beige p-[12px_16px]"

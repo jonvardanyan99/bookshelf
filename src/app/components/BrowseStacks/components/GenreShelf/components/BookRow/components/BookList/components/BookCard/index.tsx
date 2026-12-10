@@ -17,6 +17,7 @@ const Component: React.FC<Props> = ({ book }) => (
       <BookCover
         className="mb-[8px] transition group-hover:translate-y-[-4px] group-hover:shadow-cover-lifted motion-reduce:transition-none"
         coverId={book.cover_i}
+        hasPlaceholderCaption
         size="medium"
         title={book.title}
       />
