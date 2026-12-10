@@ -46,11 +46,17 @@ export const searchWorksByAuthor = ({ authorId, limit, page }: SearchWorksByAuth
     q: `author_key:${authorId}`,
   });
 
-export const searchAuthors = ({ limit, page, query }: SearchAuthorsVariables) =>
-  fetchOpenLibraryApi<SearchAuthorsResponse>('/search/authors.json', {
+const SEARCH_SYNTAX_CHARACTERS = /[!"&()*+/:?[\\\]^{|}~-]/gu;
+
+export const searchAuthors = ({ limit, page, query }: SearchAuthorsVariables) => {
+  // A query with a stray syntax character fails once it's combined with the filter, so they're escaped.
+  const escapedQuery = query.replaceAll(SEARCH_SYNTAX_CHARACTERS, '\\$&');
+
+  return fetchOpenLibraryApi<SearchAuthorsResponse>('/search/authors.json', {
     fields: 'birth_date,death_date,key,name,top_work,work_count',
     limit: String(limit),
     page: String(page),
-    q: query,
+    q: `(${escapedQuery}) AND work_count:[1 TO *]`,
     sort: 'work_count desc',
   });
+};
