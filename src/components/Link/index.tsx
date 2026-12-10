@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import NextLink from 'next/link';
 import { memo } from 'react';
 
-type LinkVariant = 'inline' | 'outlined' | 'plain' | 'primary';
+type LinkVariant = 'inline' | 'outlined' | 'plain' | 'primary' | 'text';
 
 const CLASS_NAMES: Record<LinkVariant, string> = {
   inline: 'text-primary underline transition-colors hover:text-secondary',
@@ -11,6 +11,7 @@ const CLASS_NAMES: Record<LinkVariant, string> = {
   plain: '',
   primary:
     'border border-primary bg-primary text-white shadow-raised hover:bg-secondary hover:shadow-lifted active:shadow-none',
+  text: 'text-primary transition-colors hover:text-secondary',
 };
 
 interface Props extends React.ComponentProps<typeof NextLink> {

@@ -6,7 +6,13 @@ import { NavLinkButton } from '@/app/components/Header/components/NavLinkButton'
 import bookMarkedIcon from '@/assets/icons/book-marked.svg';
 import compassIcon from '@/assets/icons/compass.svg';
 
-const NAV_LINKS = [
+interface NavLink {
+  icon: StaticImageData;
+  iconAlt: string;
+  name: string;
+}
+
+const NAV_LINKS: NavLink[] = [
   {
     icon: bookMarkedIcon as StaticImageData,
     iconAlt: 'Marked book',

@@ -2,13 +2,28 @@ import { clsx } from 'clsx';
 import Image, { type StaticImageData } from 'next/image';
 import { memo } from 'react';
 
-import { BecomeLibrarianButton } from '@/app/components/Community/components/BecomeLibrarianButton';
+import arrowRightIcon from '@/assets/icons/arrow-right.svg';
 import globeIcon from '@/assets/icons/globe.svg';
 import landmarkIcon from '@/assets/icons/landmark.svg';
 import pencilIcon from '@/assets/icons/pencil.svg';
+import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
+import { OPEN_LIBRARY_LINKS } from '@/constants/links';
 
-const FACTS = [
+interface Fact {
+  description: string;
+  icon: StaticImageData;
+  iconAlt: string;
+  title: string;
+}
+
+interface Stat {
+  change: string | null;
+  label: string;
+  value: string;
+}
+
+const FACTS: Fact[] = [
   {
     description: 'By anyone, like Wikipedia',
     icon: pencilIcon as StaticImageData,
@@ -29,11 +44,11 @@ const FACTS = [
   },
 ];
 
-const STATS = [
+const STATS: Stat[] = [
   { change: '↑ 57%', label: 'New Members', value: '238K' },
   { change: null, label: 'Books Read', value: '277K' },
   { change: '↑ 30%', label: 'Catalog Edits', value: '319K' },
-  { change: '↑ 222%', label: 'Lists Created', value: '5.9K' },
+  { change: '↑ 222%', label: 'Reading Goals Set', value: '5.9K' },
 ];
 
 const CARD_CLASS_NAME =
@@ -49,7 +64,18 @@ const Component: React.FC = () => (
         <Typography className="mb-[24px] max-w-[565px] text-gray" variant="body">
           A catalog for every book ever published, maintained by readers like you.
         </Typography>
-        <BecomeLibrarianButton />
+        <Link
+          className="h-[32px]! gap-[8px] px-[12px]! text-subtitle!"
+          href={OPEN_LIBRARY_LINKS.librarians}
+          variant="primary"
+        >
+          Become a Librarian
+          <Image
+            alt="Arrow right"
+            className="size-[16px]"
+            src={arrowRightIcon as StaticImageData}
+          />
+        </Link>
       </div>
       <dl className="mt-[4px] flex flex-col gap-[12px] lg:w-[240px]">
         {FACTS.map((fact) => (
