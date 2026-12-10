@@ -3,6 +3,7 @@ import { memo, Suspense } from 'react';
 import { AuthorNames } from '@/app/books/[bookId]/components/BookDetails/components/AuthorNames';
 import { BookDetailsCover } from '@/app/books/[bookId]/components/BookDetails/components/BookDetailsCover';
 import { BookStats } from '@/app/books/[bookId]/components/BookDetails/components/BookStats';
+import { FirstPublishYear } from '@/app/books/[bookId]/components/BookDetails/components/FirstPublishYear';
 import { EmptyData } from '@/components/EmptyData';
 import { ExpandablePreview } from '@/components/ExpandablePreview';
 import { Loader } from '@/components/Loader';
@@ -53,11 +54,9 @@ const Component: React.FC<Props> = async ({ params }) => {
               <AuthorNames authorKeys={authorKeys} />
             </Suspense>
           )}
-          {book.first_publish_date && (
-            <Typography className="mt-[4px] text-gray" variant="subtitle">
-              First published in {book.first_publish_date}
-            </Typography>
-          )}
+          <Suspense fallback={<Loader className="mt-[4px] py-[2px]" />}>
+            <FirstPublishYear bookId={bookId} />
+          </Suspense>
         </div>
         <Suspense fallback={<Loader className="mb-[24px] py-[31px]" />}>
           <BookStats bookId={bookId} />

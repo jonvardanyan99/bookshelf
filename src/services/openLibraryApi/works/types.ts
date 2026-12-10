@@ -14,7 +14,6 @@ export interface Work {
     | {
         value: string;
       };
-  first_publish_date?: string;
   subjects?: string[];
   title: string;
   type: {

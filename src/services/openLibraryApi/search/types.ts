@@ -41,6 +41,7 @@ export interface SearchWorkByIdVariables {
 export interface SearchWorkByIdResponse {
   docs: {
     cover_i?: number;
+    first_publish_year?: number;
   }[];
 }
 

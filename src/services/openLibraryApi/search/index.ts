@@ -33,7 +33,7 @@ export const searchWorksByText = ({ limit, page, query }: SearchWorksByTextVaria
 
 export const searchWorkById = ({ workId }: SearchWorkByIdVariables) =>
   fetchOpenLibraryApi<SearchWorkByIdResponse>('/search.json', {
-    fields: 'cover_i',
+    fields: 'cover_i,first_publish_year',
     limit: '1',
     q: `key:/works/${workId}`,
   });
