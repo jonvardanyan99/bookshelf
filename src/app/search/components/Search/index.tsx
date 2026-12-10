@@ -37,7 +37,7 @@ const Component: React.FC<Props> = async ({ searchParams }) => {
           <SearchInput
             aria-label={`Search ${activeSearchType.name.toLowerCase()}`}
             autoComplete="off"
-            className="flex-1"
+            className="min-w-0 flex-1"
             defaultValue={query}
             minLength={MIN_SEARCH_QUERY_LENGTH}
             name={SEARCH_QUERY_PARAM}
