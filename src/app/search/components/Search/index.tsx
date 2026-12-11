@@ -39,6 +39,7 @@ const Component: React.FC<Props> = async ({ searchParams }) => {
             autoComplete="off"
             className="min-w-0 flex-1"
             defaultValue={query}
+            key={query}
             minLength={MIN_SEARCH_QUERY_LENGTH}
             name={SEARCH_QUERY_PARAM}
             placeholder={activeSearchType.placeholder}
