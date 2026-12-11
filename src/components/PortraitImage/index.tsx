@@ -10,8 +10,6 @@ interface SizeStyle {
   className: string;
   imageSize: CoverSize;
   placeholderIconClassName: string;
-  // A landscape image fills the portrait box by its height, so it renders wider than the box: sized for 3:2.
-  sizes: string;
 }
 
 const SIZE_STYLES: Record<ComponentSize, SizeStyle> = {
@@ -19,19 +17,16 @@ const SIZE_STYLES: Record<ComponentSize, SizeStyle> = {
     className: 'h-[300px] w-[200px]',
     imageSize: 'L',
     placeholderIconClassName: 'size-[32px]',
-    sizes: '450px',
   },
   medium: {
     className: 'h-[180px] w-[120px]',
     imageSize: 'L',
     placeholderIconClassName: 'size-[32px]',
-    sizes: '270px',
   },
   small: {
     className: 'h-[66px] w-[44px]',
     imageSize: 'M',
     placeholderIconClassName: 'size-[20px]',
-    sizes: '99px',
   },
 };
 
@@ -67,8 +62,8 @@ const Component: React.FC<Props> = ({
           alt={alt}
           className="object-cover"
           fill
-          sizes={sizeStyle.sizes}
           src={getImageUrl(imageId, sizeStyle.imageSize)}
+          unoptimized
         />
       ) : (
         <>
