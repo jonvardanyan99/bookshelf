@@ -13,7 +13,11 @@ interface Props {
 
 const Component: React.FC<Props> = ({ book }) => (
   <li>
-    <Link className="group flex gap-[16px]" href={ROUTES.book(getBookId(book.key))} variant="plain">
+    <Link
+      className="group flex w-fit gap-[16px]"
+      href={ROUTES.book(getBookId(book.key))}
+      variant="plain"
+    >
       <BookCover
         className="transition group-hover:translate-y-[-4px] group-hover:shadow-cover-lifted motion-reduce:transition-none"
         coverId={book.cover_i}

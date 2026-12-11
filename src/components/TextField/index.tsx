@@ -19,7 +19,7 @@ const Component: React.FC<Props> = ({ autoComplete, defaultValue, errors, label,
 
   return (
     <div className="flex flex-col gap-[4px]">
-      <label htmlFor={name}>
+      <label className="w-fit" htmlFor={name}>
         <Typography className="text-subtitle! font-semibold" variant="caption">
           {label}
         </Typography>

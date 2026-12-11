@@ -18,7 +18,11 @@ const Component: React.FC<Props> = ({ author }) => {
 
   return (
     <li>
-      <Link className="group flex gap-[16px]" href={ROUTES.author(author.key)} variant="plain">
+      <Link
+        className="group flex w-fit gap-[16px]"
+        href={ROUTES.author(author.key)}
+        variant="plain"
+      >
         <Suspense fallback={<Loader className="p-[25px_14px]" />}>
           <AuthorCardPhoto authorId={author.key} name={author.name} />
         </Suspense>
