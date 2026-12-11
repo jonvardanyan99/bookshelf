@@ -3,6 +3,7 @@ export const OPEN_LIBRARY_LINKS = {
   apiDocs: 'https://openlibrary.org/developers/api',
   dataDumps: 'https://openlibrary.org/developers/dumps',
   developers: 'https://openlibrary.org/developers',
+  home: 'https://openlibrary.org',
   librarians: 'https://openlibrary.org/librarians',
   suggestingEdits: 'https://openlibrary.org/help/faq/editing',
   writingBots: 'https://github.com/internetarchive/openlibrary-bots',

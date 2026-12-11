@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
+import { OPEN_LIBRARY_LINKS } from '@/constants/links';
 import { ROUTES } from '@/constants/routes';
 import { SEARCH_TYPE_PARAM } from '@/constants/search';
 import { AUTHOR_SEARCH_TYPE } from '@/constants/searchTypes';
@@ -21,10 +22,11 @@ const Component: React.FC = () => {
       </Typography>
       <Typography className="mb-[12px]" variant="body">
         Bookshelf is an open, editable library catalog, building towards a web page for every book
-        ever published.{' '}
-        <Typography className="text-body! text-primary" variant="caption">
-          More
-        </Typography>
+        ever published. It&apos;s built on{' '}
+        <Link href={OPEN_LIBRARY_LINKS.home} variant="inline">
+          Open Library
+        </Link>
+        &apos;s open data.
       </Typography>
       <Typography variant="subtitle">
         Just like Wikipedia, you can contribute new information or corrections to the catalog. You
