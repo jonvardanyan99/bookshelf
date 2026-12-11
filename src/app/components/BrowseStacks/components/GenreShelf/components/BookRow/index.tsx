@@ -14,7 +14,7 @@ const Component: React.FC<Props> = ({ id, subgenre }) => {
   const titleId = `${id}-title`;
 
   return (
-    <section aria-labelledby={titleId} className="scroll-mt-header-offset" id={id}>
+    <section aria-labelledby={titleId} id={id}>
       <Typography className="mb-[12px] text-body! font-semibold!" id={titleId} variant="h4">
         {subgenre.name}
       </Typography>

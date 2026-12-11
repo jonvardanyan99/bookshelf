@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       className={clsx(
         inter.className,
-        'h-full scroll-smooth antialiased motion-reduce:scroll-auto',
+        'h-full scroll-pt-header-offset scroll-smooth antialiased motion-reduce:scroll-auto',
       )}
       data-scroll-behavior="smooth"
       lang="en"
