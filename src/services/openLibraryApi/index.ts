@@ -2,6 +2,9 @@ import { cacheLife } from 'next/cache';
 
 import type { ApiResult } from '@/types/models';
 
+// The `minutes` profile, but the browser keeps reusing a failure for only 30 seconds instead of 5 minutes.
+const FAILED_RESULT_CACHE_LIFE = { expire: 3600, revalidate: 60, stale: 30 };
+
 export const fetchOpenLibraryApi = async <OpenLibraryResponse>(
   path: string,
   searchParams: Record<string, string>,
@@ -18,7 +21,7 @@ export const fetchOpenLibraryApi = async <OpenLibraryResponse>(
     });
 
     if (!response.ok) {
-      cacheLife('minutes');
+      cacheLife(FAILED_RESULT_CACHE_LIFE);
 
       return { data: null, status: response.status };
     }
@@ -29,7 +32,7 @@ export const fetchOpenLibraryApi = async <OpenLibraryResponse>(
 
     return { data: responseBody, status: response.status };
   } catch {
-    cacheLife('minutes');
+    cacheLife(FAILED_RESULT_CACHE_LIFE);
 
     return { data: null, status: null };
   }
