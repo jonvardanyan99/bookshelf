@@ -42,7 +42,7 @@ const Component: React.FC<Props> = async ({ authorId, currentPage }) => {
       <Typography className="mb-[12px] text-gray" variant="subtitle">
         {bookCount.toLocaleString('en-US')} {bookCount === 1 ? 'book' : 'books'}
       </Typography>
-      <ul className="flex flex-col gap-[16px]">
+      <ul className="grid gap-[16px] md:grid-cols-2">
         {books.map((book) => (
           <SearchResultCard book={book} key={book.key} />
         ))}

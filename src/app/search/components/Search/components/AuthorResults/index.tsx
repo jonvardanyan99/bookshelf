@@ -45,7 +45,7 @@ const Component: React.FC<Props> = async ({ currentPage, query }) => {
         {authorCount.toLocaleString('en-US')} {authorCount === 1 ? 'author' : 'authors'} found for “
         {query}”
       </Typography>
-      <ul className="flex flex-col gap-[16px]">
+      <ul className="grid gap-[16px] md:grid-cols-2">
         {authors.map((author) => (
           <AuthorCard author={author} key={author.key} />
         ))}

@@ -24,7 +24,7 @@ const Component: React.FC<Props> = ({ book }) => (
         size="small"
         title={book.title}
       />
-      <div>
+      <div className="wrap-anywhere">
         <Typography
           className="text-body! font-medium! transition-colors group-hover:text-primary"
           variant="h2"
