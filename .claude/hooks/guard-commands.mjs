@@ -8,19 +8,20 @@ const SAME_COMMAND = String.raw`[^|;&\n]*`;
 const DENIED_COMMANDS = [
   {
     pattern: gitSubcommand(String.raw`commit(?![\w-])`),
-    reason: 'CLAUDE.md: never run git commit. Suggest a commit message; the user commits on main.',
+    reason:
+      'docs/conventions.md (Git): never run git commit. Suggest a commit message; the user commits on main.',
   },
   {
     pattern: gitSubcommand(String.raw`branch\s+(?!\d*>)[^\s|;&>)-]`),
-    reason: 'CLAUDE.md: never create a branch. The user works on main.',
+    reason: 'docs/conventions.md (Git): never create a branch. The user works on main.',
   },
   {
     pattern: gitSubcommand(String.raw`checkout\s+-[bB]\b`),
-    reason: 'CLAUDE.md: never create a branch. The user works on main.',
+    reason: 'docs/conventions.md (Git): never create a branch. The user works on main.',
   },
   {
     pattern: gitSubcommand(String.raw`switch\s+(?:-[cC]\b|--create\b|--force-create\b)`),
-    reason: 'CLAUDE.md: never create a branch. The user works on main.',
+    reason: 'docs/conventions.md (Git): never create a branch. The user works on main.',
   },
   {
     pattern: /(?:^|\s)--no-verify\b/,
