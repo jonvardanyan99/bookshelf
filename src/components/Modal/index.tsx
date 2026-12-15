@@ -6,7 +6,7 @@ import { type DialogProps, ModalOverlay, type ModalOverlayProps } from 'react-ar
 
 import { ModalPanel } from '@/components/Modal/components/ModalPanel';
 
-export type ModalPosition = 'right' | 'top';
+export type ModalPosition = 'center' | 'right' | 'top';
 
 interface Props extends Omit<
   ModalOverlayProps,
@@ -18,9 +18,11 @@ interface Props extends Omit<
   isOpen: NonNullable<ModalOverlayProps['isOpen']>;
   onClose: () => void;
   position: ModalPosition;
+  role?: DialogProps['role'];
 }
 
 const CLASS_NAMES: Record<ModalPosition, string> = {
+  center: 'items-center justify-center p-[12px]',
   right: 'justify-end',
   top: 'flex-col items-center p-[48px_12px_12px_12px]',
 };
@@ -31,6 +33,7 @@ const Component: React.FC<Props> = ({
   className,
   onClose,
   position,
+  role,
   ...modalOverlayProps
 }) => {
   const handleOpenChange = useCallback(
@@ -57,6 +60,7 @@ const Component: React.FC<Props> = ({
         className={className}
         onClose={onClose}
         position={position}
+        role={role}
       >
         {children}
       </ModalPanel>

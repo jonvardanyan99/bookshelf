@@ -16,12 +16,15 @@ interface Props {
   className?: string;
   onClose: () => void;
   position: ModalPosition;
+  role?: DialogProps['role'];
 }
 
 const CLASS_NAMES: Record<ModalPosition, string> = {
+  center:
+    'w-[400px] max-w-full rounded-[12px] border motion-safe:data-entering:scale-95 motion-safe:data-exiting:scale-95',
   right:
-    'border-l motion-safe:data-entering:translate-x-full motion-safe:data-exiting:translate-x-full',
-  top: 'min-h-0 max-w-full rounded-[12px] border motion-safe:data-entering:scale-95 motion-safe:data-exiting:scale-95',
+    'h-full w-[280px] border-l motion-safe:data-entering:translate-x-full motion-safe:data-exiting:translate-x-full',
+  top: 'h-[560px] min-h-0 w-[640px] max-w-full rounded-[12px] border motion-safe:data-entering:scale-95 motion-safe:data-exiting:scale-95',
 };
 
 const Component: React.FC<Props> = ({
@@ -30,6 +33,7 @@ const Component: React.FC<Props> = ({
   className,
   onClose,
   position,
+  role,
 }) => {
   usePreventScroll();
 
@@ -56,6 +60,7 @@ const Component: React.FC<Props> = ({
         aria-label={ariaLabel}
         className="flex h-full flex-col p-[12px]"
         onClick={handleCloseOnLinkClick}
+        role={role}
       >
         <Button
           aria-label="Close"
