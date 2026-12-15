@@ -1,6 +1,5 @@
 import { memo } from 'react';
 
-import { AuthorCard } from '@/app/search/components/Search/components/AuthorResults/components/AuthorCard';
 import { EmptyData } from '@/components/EmptyData';
 import { Pagination } from '@/components/Pagination';
 import { ServerToast } from '@/components/ServerToast';
@@ -11,6 +10,8 @@ import { AUTHOR_SEARCH_TYPE } from '@/constants/searchTypes';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { searchAuthors } from '@/services/openLibraryApi/search';
 import type { SearchAuthorsVariables } from '@/services/openLibraryApi/search/types';
+
+import { AuthorCard } from './components/AuthorCard';
 
 const RESULTS_PER_PAGE = 20;
 
@@ -41,7 +42,7 @@ const Component: React.FC<Props> = async ({ currentPage, query }) => {
 
   return (
     <div className="animate-fade-in">
-      <Typography className="mb-[12px] text-gray" variant="subtitle">
+      <Typography className="mb-[12px] wrap-anywhere text-gray" variant="subtitle">
         {authorCount.toLocaleString('en-US')} {authorCount === 1 ? 'author' : 'authors'} found for “
         {query}”
       </Typography>
