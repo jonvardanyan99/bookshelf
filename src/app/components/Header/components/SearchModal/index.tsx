@@ -2,8 +2,9 @@
 
 import { memo, useState } from 'react';
 
-import { BookSearch } from '@/app/components/Header/components/SearchModal/components/BookSearch';
 import { Modal } from '@/components/Modal';
+
+import { BookSearch } from './components/BookSearch';
 
 interface Props {
   isOpen: boolean;

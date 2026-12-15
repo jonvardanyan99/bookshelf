@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { BookDetails } from '@/app/books/[bookId]/components/BookDetails';
 import { Loader } from '@/components/Loader';
 import { getBookOrExit } from '@/lib/books';
+
+import { BookDetails } from './components/BookDetails';
 
 export const generateMetadata = async ({
   params,

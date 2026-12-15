@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { Search } from '@/app/search/components/Search';
 import { Loader } from '@/components/Loader';
 import { Typography } from '@/components/Typography';
+
+import { Search } from './components/Search';
 
 const TITLE_ID = 'search-title';
 

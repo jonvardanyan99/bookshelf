@@ -1,8 +1,6 @@
 import Form from 'next/form';
 import { memo, Suspense } from 'react';
 
-import { AuthorResults } from '@/app/search/components/Search/components/AuthorResults';
-import { BookResults } from '@/app/search/components/Search/components/BookResults';
 import { Button } from '@/components/Button';
 import { Link } from '@/components/Link';
 import { Loader } from '@/components/Loader';
@@ -13,6 +11,9 @@ import { MIN_SEARCH_QUERY_LENGTH, SEARCH_QUERY_PARAM, SEARCH_TYPE_PARAM } from '
 import { AUTHOR_SEARCH_TYPE, BOOK_SEARCH_TYPE, SEARCH_TYPES } from '@/constants/searchTypes';
 import { getPageNumber, getRouteWithParams } from '@/utils/routes';
 import { isQueryLongEnough } from '@/utils/search';
+
+import { AuthorResults } from './components/AuthorResults';
+import { BookResults } from './components/BookResults';
 
 interface Props {
   searchParams: PageProps<'/search'>['searchParams'];

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { AuthorDetails } from '@/app/authors/[authorId]/components/AuthorDetails';
 import { Loader } from '@/components/Loader';
 import { getAuthorOrExit } from '@/lib/authors';
+
+import { AuthorDetails } from './components/AuthorDetails';
 
 export const generateMetadata = async ({
   params,

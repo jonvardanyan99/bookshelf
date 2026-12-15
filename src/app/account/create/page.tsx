@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 
-import { SignUpForm } from '@/app/account/create/components/SignUpForm';
 import { FormActionBoundary } from '@/components/FormActionBoundary';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
+
+import { SignUpForm } from './components/SignUpForm';
 
 const TITLE_ID = 'sign-up-title';
 

@@ -5,12 +5,13 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Suspense } from 'react';
 
-import { ActionToast } from '@/app/components/ActionToast';
-import { Footer } from '@/app/components/Footer';
-import { Header } from '@/app/components/Header';
-import { QueryProvider } from '@/app/components/QueryProvider';
-import { Toaster } from '@/app/components/Toaster';
 import { Typography } from '@/components/Typography';
+
+import { ActionToast } from './components/ActionToast';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { QueryProvider } from './components/QueryProvider';
+import { Toaster } from './components/Toaster';
 
 const inter = Inter({ subsets: ['latin'] });
 

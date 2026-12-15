@@ -1,9 +1,5 @@
 import { memo, Suspense } from 'react';
 
-import { AuthorNames } from '@/app/books/[bookId]/components/BookDetails/components/AuthorNames';
-import { BookDetailsCover } from '@/app/books/[bookId]/components/BookDetails/components/BookDetailsCover';
-import { BookStats } from '@/app/books/[bookId]/components/BookDetails/components/BookStats';
-import { FirstPublishYear } from '@/app/books/[bookId]/components/BookDetails/components/FirstPublishYear';
 import { EmptyData } from '@/components/EmptyData';
 import { ExpandablePreview } from '@/components/ExpandablePreview';
 import { Loader } from '@/components/Loader';
@@ -12,6 +8,11 @@ import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { getBookOrExit } from '@/lib/books';
+
+import { AuthorNames } from './components/AuthorNames';
+import { BookDetailsCover } from './components/BookDetailsCover';
+import { BookStats } from './components/BookStats';
+import { FirstPublishYear } from './components/FirstPublishYear';
 
 const TITLE_ID = 'book-title';
 const DESCRIPTION_TITLE_ID = 'book-description-title';

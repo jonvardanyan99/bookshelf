@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { memo, useCallback } from 'react';
 import { type DialogProps, ModalOverlay, type ModalOverlayProps } from 'react-aria-components';
 
-import { ModalPanel } from '@/components/Modal/components/ModalPanel';
+import { ModalPanel } from './components/ModalPanel';
 
 export type ModalPosition = 'center' | 'right' | 'top';
 

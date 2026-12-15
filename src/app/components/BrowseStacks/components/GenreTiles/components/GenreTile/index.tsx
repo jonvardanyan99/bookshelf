@@ -1,11 +1,12 @@
 import { memo } from 'react';
 
-import { GenreCovers } from '@/app/components/BrowseStacks/components/GenreTiles/components/GenreTile/components/GenreCovers';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
 import type { Genre } from '@/types/models';
 import { getRouteWithParams } from '@/utils/routes';
+
+import { GenreCovers } from './components/GenreCovers';
 
 interface Props {
   genre: Genre;

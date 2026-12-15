@@ -1,10 +1,11 @@
 import { fetchOpenLibraryApi } from '@/services/openLibraryApi';
+
 import type {
   FetchWorkBookshelvesResponse,
   FetchWorkRatingsResponse,
   FetchWorkResponse,
   FetchWorkVariables,
-} from '@/services/openLibraryApi/works/types';
+} from './types';
 
 export const fetchWork = ({ workId }: FetchWorkVariables) =>
   fetchOpenLibraryApi<FetchWorkResponse>(`/works/${workId}.json`, {});

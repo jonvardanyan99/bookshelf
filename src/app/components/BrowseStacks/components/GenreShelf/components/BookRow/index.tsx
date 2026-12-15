@@ -1,9 +1,10 @@
 import { memo, Suspense } from 'react';
 
-import { BookList } from '@/app/components/BrowseStacks/components/GenreShelf/components/BookRow/components/BookList';
 import { Loader } from '@/components/Loader';
 import { Typography } from '@/components/Typography';
 import type { Subgenre } from '@/types/models';
+
+import { BookList } from './components/BookList';
 
 interface Props {
   id: string;

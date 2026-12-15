@@ -1,9 +1,10 @@
 import { memo } from 'react';
 
-import { BookRow } from '@/app/components/BrowseStacks/components/GenreShelf/components/BookRow';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import type { Genre, Subgenre } from '@/types/models';
+
+import { BookRow } from './components/BookRow';
 
 const TITLE_ID = 'genre-shelf-title';
 

@@ -1,10 +1,11 @@
 import { memo } from 'react';
 
-import { LogOutButton } from '@/app/components/Header/components/Account/components/LogOutButton';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
 import { getCurrentUser } from '@/lib/dal';
+
+import { LogOutButton } from './components/LogOutButton';
 
 const Component: React.FC = async () => {
   const user = await getCurrentUser();

@@ -1,15 +1,16 @@
 import Image, { type StaticImageData } from 'next/image';
 import { memo, Suspense } from 'react';
 
-import { Account } from '@/app/components/Header/components/Account';
-import { HeaderMenu } from '@/app/components/Header/components/HeaderMenu';
-import { HeaderSearch } from '@/app/components/Header/components/HeaderSearch';
-import { MainNav } from '@/app/components/Header/components/MainNav';
 import icon from '@/app/icon.svg';
 import { Link } from '@/components/Link';
 import { Loader } from '@/components/Loader';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
+
+import { Account } from './components/Account';
+import { HeaderMenu } from './components/HeaderMenu';
+import { HeaderSearch } from './components/HeaderSearch';
+import { MainNav } from './components/MainNav';
 
 const Component: React.FC = () => (
   <header className="sticky top-0 z-2 mb-[12px] flex items-center justify-between gap-[16px] border-b border-gray-light bg-linear-to-b from-white to-beige p-[12px] shadow-raised">

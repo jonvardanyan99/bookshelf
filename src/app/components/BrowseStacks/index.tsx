@@ -1,9 +1,10 @@
 import { memo, Suspense } from 'react';
 
-import { GenreBrowser } from '@/app/components/BrowseStacks/components/GenreBrowser';
-import { GenreTiles } from '@/app/components/BrowseStacks/components/GenreTiles';
 import { Typography } from '@/components/Typography';
 import { GENRES } from '@/constants/genres';
+
+import { GenreBrowser } from './components/GenreBrowser';
+import { GenreTiles } from './components/GenreTiles';
 
 const TITLE_ID = 'browse-stacks-title';
 

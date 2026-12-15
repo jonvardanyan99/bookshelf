@@ -1,6 +1,7 @@
 /* eslint-disable id-length -- the Search API names its query parameter `q` */
 
 import { fetchOpenLibraryApi } from '@/services/openLibraryApi';
+
 import type {
   SearchAuthorsResponse,
   SearchAuthorsVariables,
@@ -12,7 +13,7 @@ import type {
   SearchWorksByTextVariables,
   SearchWorksResponse,
   SearchWorksVariables,
-} from '@/services/openLibraryApi/search/types';
+} from './types';
 
 export const searchWorks = ({ limit = 20, query, sort = 'trending' }: SearchWorksVariables) =>
   fetchOpenLibraryApi<SearchWorksResponse>('/search.json', {

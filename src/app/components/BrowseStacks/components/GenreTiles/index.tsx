@@ -1,7 +1,8 @@
 import { memo } from 'react';
 
-import { GenreTile } from '@/app/components/BrowseStacks/components/GenreTiles/components/GenreTile';
 import type { Genre } from '@/types/models';
+
+import { GenreTile } from './components/GenreTile';
 
 interface Props {
   activeSlug?: Genre['slug'];

@@ -1,11 +1,12 @@
 import { memo } from 'react';
 
-import { RatingStars } from '@/app/books/[bookId]/components/BookDetails/components/BookStats/components/RatingStars';
 import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { fetchWorkBookshelves, fetchWorkRatings } from '@/services/openLibraryApi/works';
 import type { FetchWorkVariables } from '@/services/openLibraryApi/works/types';
+
+import { RatingStars } from './components/RatingStars';
 
 const formatCount = (count: number) => count.toLocaleString('en-US');
 

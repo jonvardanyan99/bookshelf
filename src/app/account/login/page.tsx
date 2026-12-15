@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 
-import { LogInForm } from '@/app/account/login/components/LogInForm';
 import { FormActionBoundary } from '@/components/FormActionBoundary';
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
+
+import { LogInForm } from './components/LogInForm';
 
 const TITLE_ID = 'log-in-title';
 

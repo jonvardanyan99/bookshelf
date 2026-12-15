@@ -1,7 +1,7 @@
-import { About } from '@/app/components/About';
-import { BrowseStacks } from '@/app/components/BrowseStacks';
-import { Community } from '@/app/components/Community';
-import { WelcomeCards } from '@/app/components/WelcomeCards';
+import { About } from './components/About';
+import { BrowseStacks } from './components/BrowseStacks';
+import { Community } from './components/Community';
+import { WelcomeCards } from './components/WelcomeCards';
 
 export default function Home({ searchParams }: PageProps<'/'>) {
   return (

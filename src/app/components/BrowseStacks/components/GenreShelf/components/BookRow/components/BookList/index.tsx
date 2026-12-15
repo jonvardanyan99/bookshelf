@@ -1,11 +1,12 @@
 import { memo } from 'react';
 
-import { BookCard } from '@/app/components/BrowseStacks/components/GenreShelf/components/BookRow/components/BookList/components/BookCard';
 import { EmptyData } from '@/components/EmptyData';
 import { ServerToast } from '@/components/ServerToast';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { searchWorks } from '@/services/openLibraryApi/search';
 import type { Subgenre } from '@/types/models';
+
+import { BookCard } from './components/BookCard';
 
 interface Props {
   query: Subgenre['query'];
