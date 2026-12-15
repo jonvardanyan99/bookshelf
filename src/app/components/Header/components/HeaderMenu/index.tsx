@@ -66,18 +66,12 @@ const Component: React.FC<Props> = ({ account }) => {
       >
         <Image alt="Menu" className="size-[20px]" src={menuIcon as StaticImageData} />
       </Button>
-      <Modal
-        aria-label="Menu"
-        className="h-full w-[280px]"
-        isOpen={menuModalVisible}
-        onClose={hideMenuModal}
-        position="right"
-      >
+      <Modal aria-label="Menu" isOpen={menuModalVisible} onClose={hideMenuModal} position="right">
         <search className="mb-[16px]">
           <SearchButton onClick={handleSearchClick} />
         </search>
-        <MainNav className="mb-[16px]" orientation="vertical" />
-        {account}
+        <MainNav className="mb-[16px] flex-1" orientation="vertical" />
+        <div className="border-t border-gray-light pt-[12px]">{account}</div>
       </Modal>
       <SearchModal isOpen={searchModalVisible} onClose={hideSearchModal} />
     </div>
