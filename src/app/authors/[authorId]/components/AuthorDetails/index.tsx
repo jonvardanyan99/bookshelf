@@ -1,6 +1,5 @@
 import { memo, Suspense } from 'react';
 
-import { AuthorBooks } from '@/app/authors/[authorId]/components/AuthorDetails/components/AuthorBooks';
 import { AuthorPhoto } from '@/components/AuthorPhoto';
 import { EmptyData } from '@/components/EmptyData';
 import { ExpandablePreview } from '@/components/ExpandablePreview';
@@ -12,6 +11,8 @@ import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { getAuthorOrExit } from '@/lib/authors';
 import { getLifeDates } from '@/utils/authorRecords';
 import { getPageNumber } from '@/utils/routes';
+
+import { AuthorBooks } from './components/AuthorBooks';
 
 const TITLE_ID = 'author-name';
 const BIO_TITLE_ID = 'author-bio-title';
@@ -74,7 +75,7 @@ const Component: React.FC<Props> = async ({ params, searchParams }) => {
           Books
         </Typography>
         <Suspense fallback={<Loader className="py-[144px]" size="large" />}>
-          <AuthorBooks authorId={authorId} currentPage={currentPage} />
+          <AuthorBooks authorId={authorId} currentPage={currentPage} titleId={BOOKS_TITLE_ID} />
         </Suspense>
       </section>
     </section>

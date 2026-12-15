@@ -42,6 +42,7 @@ interface Props {
   pageCount: number;
   route: Parameters<typeof getRouteWithParams>[0];
   searchParams?: Record<string, string>;
+  targetId?: string;
 }
 
 const Component: React.FC<Props> = ({
@@ -51,9 +52,13 @@ const Component: React.FC<Props> = ({
   pageCount,
   route,
   searchParams,
+  targetId,
 }) => {
-  const getPageHref = (page: number) =>
-    getRouteWithParams(route, { ...searchParams, page: String(page) });
+  const getPageHref = (page: number) => {
+    const pageHref = getRouteWithParams(route, { ...searchParams, page: String(page) });
+
+    return targetId ? `${pageHref}#${targetId}` : pageHref;
+  };
 
   const pageLinks = getPageLinks(currentPage, pageCount);
   const previousPageHref = getPageHref(currentPage - 1);

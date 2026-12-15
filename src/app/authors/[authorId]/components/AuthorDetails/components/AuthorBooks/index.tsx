@@ -15,9 +15,10 @@ const BOOKS_PER_PAGE = 20;
 interface Props {
   authorId: SearchWorksByAuthorVariables['authorId'];
   currentPage: SearchWorksByAuthorVariables['page'];
+  titleId: string;
 }
 
-const Component: React.FC<Props> = async ({ authorId, currentPage }) => {
+const Component: React.FC<Props> = async ({ authorId, currentPage, titleId }) => {
   const searchResult = await searchWorksByAuthor({
     authorId,
     limit: BOOKS_PER_PAGE,
@@ -53,6 +54,7 @@ const Component: React.FC<Props> = async ({ authorId, currentPage }) => {
           currentPage={currentPage}
           pageCount={pageCount}
           route={ROUTES.author(authorId)}
+          targetId={titleId}
         />
       )}
     </div>
