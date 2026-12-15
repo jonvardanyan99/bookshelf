@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </a>
           <Header />
           <main
-            className="mb-[4px] flex-1 rounded-[8px] border border-gray-light bg-white p-[24px_20px]"
+            className="flex-1 rounded-[8px] border border-gray-light bg-white p-[24px_20px]"
             id="main"
           >
             {children}

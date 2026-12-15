@@ -357,7 +357,9 @@ Light theme only: there is no dark mode, so never use `dark:` variants.
 - **Layout widths:** `max-w-standalone-page` (400px) for standalone pages, whose content is one short block (a form or a message): Log In, Sign Up, the error and not found pages.
 - **Text spacing scale:**
   - `4px`: a title and its own description or value (fact name → line, stat value → label, card title → description), and between links in a compact link list (footer).
-  - `12px`: a heading → its content, and between paragraphs or list items.
+  - `8px`: an icon → its label in a button, link or input row (`12px` in the Community facts and toasts, whose icons are 20px or more and sit beside a block of text), a welcome card's icon → its text, and a book row's cover → its title.
+  - `12px`: a heading → its content (a scroll row's 4px top padding counts, so its heading takes `mb-[8px]`), and between paragraphs or text list items.
+  - `16px`: between cards (welcome cards, genre tiles, books, search results, book stats), and a search result's image → its text.
   - `24px`: text → its button, and between side-by-side columns.
-  - `32px`: between page sections.
+  - `32px`: between page sections, including the titled sections inside a column (the book page's Description and Topics, the author page's Bio).
 - **z-index order:** `z-1` raised genre-tile cover (GenreCovers), `z-2` sticky header (Header), `z-3` skip link (`layout.tsx`, above the header), `z-4` modal overlay (Modal's `ModalOverlay`, portaled to body), `z-5` toasts (Toaster).

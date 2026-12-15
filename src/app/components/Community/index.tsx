@@ -60,7 +60,7 @@ const Component: React.FC = () => (
         <Image alt="Arrow right" className="size-[16px]" src={arrowRightIcon as StaticImageData} />
       </Link>
     </div>
-    <dl className="mt-[4px] flex flex-col gap-[12px]">
+    <dl className="flex flex-col gap-[12px] lg:mt-[4px]">
       {FACTS.map((fact) => (
         <div key={fact.title}>
           <dt className="mb-[4px] flex items-center gap-[12px]">

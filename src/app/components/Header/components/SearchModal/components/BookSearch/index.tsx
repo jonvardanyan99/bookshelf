@@ -99,10 +99,10 @@ const Component: React.FC<Props> = ({ inputValue, onInputValueChange, onSubmit }
       {searchResponse && books.length === 0 && <EmptyData />}
       {books.length > 0 && (
         <>
-          <Typography className="mb-[8px] font-semibold text-gray uppercase" variant="caption">
+          <Typography className="mb-[4px] font-semibold text-gray uppercase" variant="caption">
             Books
           </Typography>
-          <ul className="flex scrollbar-thin flex-col gap-[12px] overflow-y-auto p-[8px]">
+          <ul className="flex scrollbar-thin flex-col gap-[16px] overflow-y-auto p-[8px]">
             {books.map((book) => (
               <SearchResultCard book={book} key={book.key} />
             ))}

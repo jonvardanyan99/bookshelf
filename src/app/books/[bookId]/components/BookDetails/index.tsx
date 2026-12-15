@@ -59,10 +59,10 @@ const Component: React.FC<Props> = async ({ params }) => {
             <FirstPublishYear bookId={bookId} />
           </Suspense>
         </div>
-        <Suspense fallback={<Loader className="mb-[24px] py-[31px]" />}>
+        <Suspense fallback={<Loader className="mb-[32px] py-[31px]" />}>
           <BookStats bookId={bookId} />
         </Suspense>
-        <section aria-labelledby={DESCRIPTION_TITLE_ID} className="mb-[24px]">
+        <section aria-labelledby={DESCRIPTION_TITLE_ID} className="mb-[32px]">
           <Typography className="mb-[12px] text-h4!" id={DESCRIPTION_TITLE_ID} variant="h2">
             Description
           </Typography>

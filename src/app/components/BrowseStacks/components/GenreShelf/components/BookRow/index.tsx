@@ -16,7 +16,7 @@ const Component: React.FC<Props> = ({ id, subgenre }) => {
 
   return (
     <section aria-labelledby={titleId} id={id}>
-      <Typography className="mb-[12px] text-body! font-semibold!" id={titleId} variant="h4">
+      <Typography className="mb-[8px] text-body! font-semibold!" id={titleId} variant="h4">
         {subgenre.name}
       </Typography>
       <Suspense fallback={<Loader className="py-[106px]" size="large" />}>

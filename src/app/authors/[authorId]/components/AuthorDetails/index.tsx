@@ -42,7 +42,7 @@ const Component: React.FC<Props> = async ({ params, searchParams }) => {
       <div className="mb-[32px] flex flex-col gap-[24px] sm:flex-row">
         <AuthorPhoto hasPlaceholderCaption name={author.name} photos={author.photos} size="large" />
         <div className="wrap-anywhere">
-          <div className="mb-[24px]">
+          <div className="mb-[32px]">
             <Typography className="text-h2!" id={TITLE_ID} variant="h1">
               {author.name}
             </Typography>
