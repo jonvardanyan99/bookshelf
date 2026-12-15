@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { memo } from 'react';
 
 import { Typography } from '@/components/Typography';
@@ -6,6 +7,7 @@ type InputType = 'email' | 'password' | 'text';
 
 interface Props {
   autoComplete: string;
+  className?: string;
   defaultValue?: string;
   errors?: string[];
   label: string;
@@ -13,12 +15,20 @@ interface Props {
   type: InputType;
 }
 
-const Component: React.FC<Props> = ({ autoComplete, defaultValue, errors, label, name, type }) => {
+const Component: React.FC<Props> = ({
+  autoComplete,
+  className,
+  defaultValue,
+  errors,
+  label,
+  name,
+  type,
+}) => {
   const errorId = `${name}-error`;
   const hasErrors = errors !== undefined && errors.length > 0;
 
   return (
-    <div className="flex flex-col gap-[4px]">
+    <div className={clsx(className, 'flex flex-col gap-[4px]')}>
       <label className="w-fit" htmlFor={name}>
         <Typography className="text-subtitle! font-semibold" variant="caption">
           {label}

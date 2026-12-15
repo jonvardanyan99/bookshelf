@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import Image, { type StaticImageData } from 'next/image';
 import { memo } from 'react';
 
@@ -36,6 +37,7 @@ const getPageLinks = (currentPage: number, pageCount: number): PageLink[] => {
 
 interface Props {
   'aria-label': string;
+  className?: string;
   currentPage: number;
   pageCount: number;
   route: Parameters<typeof getRouteWithParams>[0];
@@ -44,6 +46,7 @@ interface Props {
 
 const Component: React.FC<Props> = ({
   'aria-label': ariaLabel,
+  className,
   currentPage,
   pageCount,
   route,
@@ -57,7 +60,7 @@ const Component: React.FC<Props> = ({
   const nextPageHref = getPageHref(currentPage + 1);
 
   return (
-    <nav aria-label={ariaLabel} className="mt-[24px]">
+    <nav aria-label={ariaLabel} className={clsx(className, 'mt-[24px]')}>
       <ul className="flex flex-wrap items-center gap-[4px]">
         {currentPage > 1 && (
           <li>
