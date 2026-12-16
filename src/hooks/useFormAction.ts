@@ -1,7 +1,7 @@
 import { useActionState, useEffect } from 'react';
 import { toast } from 'sonner';
 
-import type { FormState } from '@/types/formValues';
+import type { FormState } from '@/types/formStates';
 
 export const useFormAction = <State extends FormState<string>>(
   serverAction: (state: Awaited<State>, formData: FormData) => Promise<State>,

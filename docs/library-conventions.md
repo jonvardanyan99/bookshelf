@@ -19,7 +19,7 @@ Overlaps with: React Aria Components (**Accessible widgets**), the shared `Modal
 
 Overlaps with: Server Actions with `useFormAction` and Zod schemas (**Mutations**). Formik needs JavaScript to submit, and the server still has to validate, so it only fits a form whose fields need live client-side validation.
 
-Schema in `src/utils/formSchemas.ts` (messages from the `ERROR_MESSAGES` constant), type in `src/types/formValues.ts` as `Yup.InferType<typeof schema>`. Use `useFormik<XFormValues>({ initialValues, onSubmit, validateOnMount: true, validationSchema })` and wire fields with `error={Boolean(formik.touched.f) && Boolean(formik.errors.f)}` / `helperText={formik.touched.f ? formik.errors.f : null}` (MUI's `TextField` props; the shared `TextField` takes `errors`). Never keep the same form's schema in both Yup and Zod.
+Schema in `src/utils/formSchemas.ts` (messages from the `ERROR_MESSAGES` constant), type in `src/types/formStates.ts` as `Yup.InferType<typeof schema>`. Use `useFormik<XFormValues>({ initialValues, onSubmit, validateOnMount: true, validationSchema })` and wire fields with `error={Boolean(formik.touched.f) && Boolean(formik.errors.f)}` / `helperText={formik.touched.f ? formik.errors.f : null}` (MUI's `TextField` props; the shared `TextField` takes `errors`). Never keep the same form's schema in both Yup and Zod.
 
 ## Redux Toolkit + RTK Query (state and API)
 

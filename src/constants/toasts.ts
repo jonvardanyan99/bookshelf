@@ -1,4 +1,5 @@
 export const TOAST_SUCCESS_MESSAGES = [
+  { message: 'Your account was deleted.', name: 'accountDeleted' },
   { message: 'You are logged in.', name: 'loggedIn' },
   { message: 'You are logged out.', name: 'loggedOut' },
   { message: 'Your account was created.', name: 'signedUp' },

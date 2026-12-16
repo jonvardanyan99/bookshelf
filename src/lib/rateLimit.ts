@@ -25,6 +25,7 @@ const createRateLimit = (options: RateLimitOptions): RateLimit => ({
   purgesAt: 0,
 });
 
+const DELETE_ACCOUNT_BY_USER = createRateLimit({ maxAttempts: 10, windowDuration: 15 * MINUTE });
 const LOG_IN_BY_EMAIL = createRateLimit({ maxAttempts: 10, windowDuration: 15 * MINUTE });
 const LOG_IN_BY_IP = createRateLimit({ maxAttempts: 30, windowDuration: 15 * MINUTE });
 const SIGN_UP_BY_IP = createRateLimit({ maxAttempts: 10, windowDuration: 60 * MINUTE });
@@ -61,6 +62,9 @@ const getClientIp = async () => {
 
   return requestHeaders.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'unknown';
 };
+
+export const consumeDeleteAccountAttempt = (userId: string) =>
+  consumeAttempt(DELETE_ACCOUNT_BY_USER, userId);
 
 export const consumeLogInAttempt = async (email: string) => {
   const isIpAllowed = consumeAttempt(LOG_IN_BY_IP, await getClientIp());

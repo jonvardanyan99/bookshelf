@@ -80,21 +80,23 @@ Grouped by feature, then by the shared folders. A fact about one component sits 
 
 ### Header (`src/app/components/Header/`)
 
-- **From `md`**, one wrapper that carries the only `hidden md:flex` shows the nav (MainNav, `orientation="horizontal"`), HeaderSearch (the `<search>` landmark: SearchButton, which opens SearchModal) and Account.
-- **Below `md`**, only the logo and HeaderMenu show.
+- **From `lg`**, one wrapper that carries the only `hidden lg:flex` shows the nav (MainNav, `orientation="horizontal"`), HeaderSearch (the `<search>` landmark: SearchButton, which opens SearchModal) and Account.
+- **Below `lg`**, only the logo and HeaderMenu show: between `md` and `lg` the row has no room for a long screen name beside the nav, Search and Log Out.
 - **MainNav**'s My Books and Browse are NavLinkButtons that do nothing yet.
+- The icons in MainNav and SearchButton are `max-w-none` (**Images** in `docs/conventions.md`), so a long screen name beside them can't squeeze the buttons.
+- Every header button with a label is `px-[12px]!` instead of the default 16px, which leaves room for the widest screen name (20 W's) on one line from `lg`, even beside a scrollbar.
 - **SearchButton** is a plain client button (`onClick`).
 
-**HeaderMenu** (the phone menu, a client component):
+**HeaderMenu** (the menu below `lg`, a client component):
 
-- It holds the open state, carries the only `md:hidden`, with the menu button on the right, and closes when the window widens to `md`.
-- Its Modal (`right`) shows SearchButton, MainNav (`vertical`) and, centered at the panel's bottom below a `gray-light` top border, the account. MainNav fills the space above it (`flex-1`). Account's row is `max-md:justify-center`, so only the phone menu centers it.
+- It holds the open state, carries the only `lg:hidden`, with the menu button on the right, and closes when the window widens to `lg` (`DESKTOP_QUERY`).
+- Its Modal (`right`) shows SearchButton, MainNav (`vertical`) and, centered at the panel's bottom below a `gray-light` top border, the account. MainNav fills the space above it (`flex-1`). Account's row is `max-lg:justify-center`, so only the menu centers it.
 - Account is an async Server Component, which a client component can't import, so the Header passes it (inside its `<Suspense>`) as HeaderMenu's `account` prop, rendering it a second time for the menu.
 - Its SearchButton closes the menu and opens HeaderMenu's own SearchModal, rendered outside the menu's Modal so the two are never nested. HeaderSearch and HeaderMenu each hold their `searchModalVisible`, and only one is ever open.
 
-**Account** shows Log In / Sign Up links, or the screen name with LogOutButton:
+**Account** shows Log In / Sign Up links, or the screen name, a link to the account page, with LogOutButton:
 
-- A screen name can be 20 characters with no spaces, so it breaks anywhere (`wrap-anywhere`) in the phone menu. From `md`, where it sits in the header row, it stays on one line with an ellipsis (`md:line-clamp-1`, full name in `title`), so the header keeps the height `scroll-pt-header-offset` assumes.
+- A screen name is never cut. It can be 20 characters with no spaces, so it breaks anywhere (`wrap-anywhere`) in the menu. From `lg` it fits the header row on one line, so the header keeps the height `scroll-pt-header-offset` assumes.
 - **LogOutButton** is a client Log Out button that opens a confirm Modal (`center`, `alertdialog`) holding the log out form (in FormActionBoundary, its `action` is `logOut`) with Cancel and Log Out. It needs JavaScript, as the streamed Account itself does. Inside HeaderMenu the confirm stacks above the open menu, and Cancel returns to it.
 
 **SearchModal** (modeled on Open Library's search modal: books only, no filters):
@@ -127,6 +129,8 @@ It renders WelcomeCards, BrowseStacks, Community and About (in `src/app/componen
 ### Account pages (`src/app/account/`)
 
 Log In (`login`) and Sign Up (`create`), modeled on Open Library's `/account/login` and `/account/create`. The server side is under **Accounts and sessions**.
+
+The account page (`/account`, `ROUTES.account`) keeps its heading in the static shell. The proxy sends a logged-out visitor to Log In, and AccountDetails, inside `<Suspense>`, shows the screen name, the email and a Delete Account section. It needs the user for them, so it keeps its own redirect for a session that ends after the proxy's check. DeleteAccountForm asks for the password, which is the confirmation, so there is no confirm modal. A form submitted after the session ended (the account deleted in another tab) says so inline.
 
 ### Search page (`src/app/search/`)
 
@@ -180,10 +184,10 @@ Modeled on Open Library's author page; AuthorNames on the book page, AuthorCard 
 
 Open Library's API has no account endpoints, so accounts live in our own database, managed by Better Auth.
 
-- `src/actions/auth.ts`: the `signUp`, `logIn` and `logOut` Server Actions.
-- `src/proxy.ts`: on a GET of the account pages, redirects a logged-in user to home and passes on Better Auth's `Set-Cookie` that clears a session cookie whose session no longer exists (logged out elsewhere, expired or its user deleted).
+- `src/actions/auth.ts`: the `signUp`, `logIn`, `logOut` and `deleteAccount` Server Actions. `deleteAccount` checks the password with Better Auth's `verifyPassword`, deletes the user with `deleteUser` (`dal.ts`) and calls `signOut` to clear the cookies.
+- `src/proxy.ts`: on a GET, redirects a logged-in user from the Log In and Sign Up pages to home and a logged-out one from the account page to Log In. When the session lookup fails, it leaves the request to the page. It passes on Better Auth's `Set-Cookie` that clears a session cookie whose session no longer exists (logged out elsewhere, expired or its user deleted).
 - `src/lib/` is server-only code. Besides the files below and the two `get…OrExit` lookups above:
-  - `dal.ts`: `getCurrentUser`, through `auth.api.getSession`.
+  - `dal.ts`: `getCurrentUser`, through `auth.api.getSession`, and `deleteUser`, which deletes the user's sessions, accounts and user row in one `db.batch`, so everything goes or nothing does. Better Auth's own `deleteUser` runs separate deletes, and one failing halfway left a user who could never log in. Don't turn on its Drizzle adapter's `transaction` option for that: with the local SQLite file, parallel sign ups then failed on locks. A new table that holds a user's data joins the batch.
   - `toast.ts`: `setRedirectToast`, the toast cookie an action sets before redirecting.
 
 **Better Auth** (`src/lib/auth.ts`): email and password accounts, with sessions stored in the database for 7 days.
@@ -197,7 +201,7 @@ Open Library's API has no account endpoints, so accounts live in our own databas
 
 **Rate limit** (`src/lib/rateLimit.ts`): Better Auth's only covers its HTTP endpoints, not `auth.api` calls, so the actions use this one.
 
-- 10 log in attempts per email and 30 per IP per 15 minutes, 10 sign up attempts per IP per hour. A successful log in resets only the email's count.
+- 10 log in attempts per email and 30 per IP per 15 minutes, 10 sign up attempts per IP per hour, 10 delete account attempts per user per 15 minutes. A successful log in resets only the email's count.
 - It is in-memory, so it holds only with a single server process: on Vercel each function instance keeps its own counts.
 - The IP is the last `x-forwarded-for` entry, which only a proxy in front of the app makes trustworthy, as Vercel does: without one a client can set it, and only the per-email limit still holds.
 
@@ -287,13 +291,14 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 **Smaller ones:**
 
 - **SearchInput** (BookSearch and Search): a magnifying glass icon beside a styled `type="search"` input. Its props are the input's own, spread onto it, except `className`, which places the row. It has no state or effects, so each caller sets the name, label, value, change handler and focus it needs.
+- **Loader**: at `large` it has `py-[144px]` (320px tall with its spinner) for page and section fallbacks. BookRow, whose row has a known height, overrides it with `py-[106px]!`. The other sizes have no padding of their own.
 - **EmptyData**: the gray "Nothing here yet." a fetched list or field shows when it comes back empty, such as a book's Description or Topics.
 - **ServerToast**: a client component a Server Component renders to show a toast with the `message` and `type` it passes, and to delete the `cookieToDelete` cookie when given.
 - **FormActionBoundary** wraps every form that calls a Server Action: a `catchError` boundary that turns a rejected action, such as a lost connection, into an error toast and remounts the form empty.
 
 ### Constants (`src/constants/`)
 
-- `routes.ts`: `ROUTES` (`booksApi`, `home`, `logIn`, `search`, `signUp`, and `author(authorId)`, `book(bookId)`).
+- `routes.ts`: `ROUTES` (`account`, `booksApi`, `home`, `logIn`, `search`, `signUp`, and `author(authorId)`, `book(bookId)`).
 - `search.ts`:
   - `SEARCH_QUERY_PARAM`, `q`: the search query's URL parameter, shared by the header's BookSearch, Search, the `/api/books` route and `searchBooks`.
   - `SEARCH_TYPE_PARAM`, `type`: the search page's kind of results.
@@ -332,7 +337,7 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
   - `CoverSize`: the Covers API's image sizes, used by `getBookCoverUrl`, `getAuthorPhotoUrl` and PortraitImage.
   - `ComponentSize`: the shared components' standard size set (`large`, `medium`, `small`): Loader, PortraitImage, BookCover and AuthorPhoto.
   - `Genre` (with `coversSubject`) and its `Subgenre`: the shapes of `GENRES`.
-- `formValues.ts`: form state types, with `toastError` in the shared `FormState`.
+- `formStates.ts`: form state types, each the shared `FormState` (`errors`, `message`, `toastError`, `values`) with its own schema's field names.
 - `env.d.ts`: types `DATABASE_URL`, `OPEN_LIBRARY_URL` and `SESSION_SECRET` as strings; they are always set, so the code reads them without checks.
 
 ## Hosting
@@ -354,7 +359,7 @@ Light theme only: there is no dark mode, so never use `dark:` variants.
 - **Fade in:** `animate-fade-in` (200ms, opacity only) on content that streams in: the home page's book rows, the search results, the book page, and the author page and its books.
 - **Scrollbars:** `scrollbar-thin` (a `@utility` in `globals.css`: a thin `gray` thumb on a transparent track) on every horizontal scroll row (`overflow-x-auto`): the welcome cards, the genre tiles and the book rows, and on SearchModal's results list, which scrolls vertically. Each row's padding is `p-[4px_4px_12px_4px]`: 4px of room for its items' shadows, focus outline (2px, 2px away) and hover lift, and 12px at the bottom so the scrollbar sits clear of the items. The page's own scrollbar stays native.
 - **Header offset:** `scroll-pt-header-offset` (77px: the sticky header's 65px plus the 12px gap below it) on `<html>` in `layout.tsx` (**Values that depend on another component** in `docs/conventions.md`), for links to an `#id` (a genre shelf's subgenre rows, the skip link, footnotes) and Next.js's scroll to the top of a new page. Update it whenever the header's height changes.
-- **Layout widths:** `max-w-standalone-page` (400px) for standalone pages, whose content is one short block (a form or a message): Log In, Sign Up, the error and not found pages.
+- **Layout widths:** `max-w-standalone-page` (400px) for standalone pages, whose content is one short block (a form or a message): Log In, Sign Up, the account page, the error and not found pages.
 - **Text spacing scale:**
   - `4px`: a title and its own description or value (fact name → line, stat value → label, card title → description), and between links in a compact link list (footer).
   - `8px`: an icon → its label in a button, link or input row (`12px` in the Community facts and toasts, whose icons are 20px or more and sit beside a block of text), a welcome card's icon → its text, and a book row's cover → its title.

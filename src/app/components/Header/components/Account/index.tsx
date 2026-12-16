@@ -11,16 +11,22 @@ const Component: React.FC = async () => {
   const user = await getCurrentUser();
 
   return (
-    <div className="flex items-center gap-[12px] max-md:justify-center">
+    <div className="flex items-center gap-[12px] max-lg:justify-center">
       {user ? (
         <>
-          <Typography
-            className="text-body! font-semibold wrap-anywhere md:line-clamp-1"
-            title={user.screenName}
-            variant="caption"
+          <Link
+            aria-label={`${user.screenName}, account`}
+            className="group"
+            href={ROUTES.account}
+            variant="plain"
           >
-            {user.screenName}
-          </Typography>
+            <Typography
+              className="text-body! font-semibold wrap-anywhere transition-colors group-hover:text-primary"
+              variant="caption"
+            >
+              {user.screenName}
+            </Typography>
+          </Link>
           <LogOutButton />
         </>
       ) : (

@@ -7,11 +7,22 @@ import { redirect } from 'next/navigation';
 import { ROUTES } from '@/constants/routes';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { auth } from '@/lib/auth';
-import { clearLogInAttempts, consumeLogInAttempt, consumeSignUpAttempt } from '@/lib/rateLimit';
+import { deleteUser, getCurrentUser } from '@/lib/dal';
+import {
+  clearLogInAttempts,
+  consumeDeleteAccountAttempt,
+  consumeLogInAttempt,
+  consumeSignUpAttempt,
+} from '@/lib/rateLimit';
 import { setRedirectToast } from '@/lib/toast';
-import type { LogInFormState, SignUpFormState } from '@/types/formValues';
+import type { DeleteAccountFormState, LogInFormState, SignUpFormState } from '@/types/formStates';
 import { parseForm } from '@/utils/forms';
-import { ERROR_MESSAGES, LOG_IN_SCHEMA, SIGN_UP_SCHEMA } from '@/utils/formSchemas';
+import {
+  DELETE_ACCOUNT_SCHEMA,
+  ERROR_MESSAGES,
+  LOG_IN_SCHEMA,
+  SIGN_UP_SCHEMA,
+} from '@/utils/formSchemas';
 
 export const signUp = async (
   _state: SignUpFormState,
@@ -91,6 +102,56 @@ export const logIn = async (
 export const logOut = async () => {
   await auth.api.signOut({ headers: await headers() });
   await setRedirectToast('loggedOut');
+
+  return redirect(ROUTES.home);
+};
+
+export const deleteAccount = async (
+  _state: DeleteAccountFormState,
+  formData: FormData,
+): Promise<DeleteAccountFormState> => {
+  const form = parseForm(DELETE_ACCOUNT_SCHEMA, formData);
+
+  if (!form.data) {
+    return { errors: form.errors };
+  }
+
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { message: ERROR_MESSAGES.loggedOut };
+  }
+
+  const isDeleteAccountAllowed = consumeDeleteAccountAttempt(user.id);
+
+  if (!isDeleteAccountAllowed) {
+    return { message: ERROR_MESSAGES.tooManyDeleteAccountAttempts };
+  }
+
+  try {
+    const requestHeaders = await headers();
+
+    await auth.api.verifyPassword({
+      body: { password: form.data.password },
+      headers: requestHeaders,
+    });
+    await deleteUser(Number(user.id));
+    await auth.api.signOut({ headers: requestHeaders });
+  } catch (error) {
+    const errorCode = error instanceof APIError ? error.body?.code : undefined;
+
+    if (errorCode === 'INVALID_PASSWORD') {
+      return { errors: { password: [ERROR_MESSAGES.incorrectPassword] } };
+    }
+
+    if (errorCode === 'UNAUTHORIZED') {
+      return { message: ERROR_MESSAGES.loggedOut };
+    }
+
+    return { toastError: TOAST_ERROR_MESSAGES.unexpected };
+  }
+
+  await setRedirectToast('accountDeleted');
 
   return redirect(ROUTES.home);
 };
