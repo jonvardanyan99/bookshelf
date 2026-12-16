@@ -43,7 +43,7 @@ const Component: React.FC<Props> = ({ className, orientation }) => (
       {NAV_LINKS.map((navLink) => (
         <li key={navLink.name}>
           <NavLinkButton>
-            <Image alt={navLink.iconAlt} className="size-[18px]" src={navLink.icon} />
+            <Image alt={navLink.iconAlt} className="size-[18px] max-w-none" src={navLink.icon} />
             {navLink.name}
           </NavLinkButton>
         </li>

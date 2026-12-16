@@ -10,7 +10,7 @@ import menuIcon from '@/assets/icons/menu.svg';
 import { Button } from '@/components/Button';
 import { Modal } from '@/components/Modal';
 
-const DESKTOP_QUERY = '(width >= 48rem)';
+const DESKTOP_QUERY = '(width >= 64rem)';
 
 interface Props {
   account: React.ReactNode;
@@ -55,7 +55,7 @@ const Component: React.FC<Props> = ({ account }) => {
   }, [hideMenuModal, menuModalVisible]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <Button
         aria-expanded={menuModalVisible}
         aria-haspopup="dialog"

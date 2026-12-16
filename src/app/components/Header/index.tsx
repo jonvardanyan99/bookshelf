@@ -27,7 +27,7 @@ const Component: React.FC = () => (
         Bookshelf
       </Typography>
     </Link>
-    <div className="hidden flex-1 items-center gap-[16px] md:flex">
+    <div className="hidden flex-1 items-center gap-[16px] lg:flex">
       <MainNav className="flex-1" orientation="horizontal" />
       <HeaderSearch />
       <Suspense fallback={<Loader className="px-[76px]" />}>

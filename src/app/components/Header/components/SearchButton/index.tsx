@@ -13,12 +13,16 @@ interface Props {
 const Component: React.FC<Props> = ({ onClick }) => (
   <Button
     aria-haspopup="dialog"
-    className="flex w-full items-center gap-[8px]"
+    className="flex w-full items-center gap-[8px] px-[12px]!"
     onClick={onClick}
     type="button"
     variant="outlined"
   >
-    <Image alt="Magnifying glass" className="size-[18px]" src={searchIcon as StaticImageData} />
+    <Image
+      alt="Magnifying glass"
+      className="size-[18px] max-w-none"
+      src={searchIcon as StaticImageData}
+    />
     Search
   </Button>
 );
