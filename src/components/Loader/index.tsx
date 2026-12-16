@@ -17,7 +17,9 @@ interface Props {
 const Component: React.FC<Props> = ({ className, size = 'small' }) => (
   <div
     aria-label="Loading"
-    className={clsx(className, 'flex items-center justify-center')}
+    className={clsx(className, 'flex items-center justify-center', {
+      'py-[144px]': size === 'large',
+    })}
     role="status"
   >
     <div

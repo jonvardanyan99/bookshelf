@@ -16,7 +16,7 @@ const Component: React.FC<Props> = async ({ searchParams }) => {
   return (
     <>
       <GenreTiles activeSlug={activeGenre.slug} genres={GENRES} />
-      <Suspense fallback={<Loader className="py-[144px]" size="large" />}>
+      <Suspense fallback={<Loader size="large" />}>
         <GenreShelf genre={activeGenre} />
       </Suspense>
     </>

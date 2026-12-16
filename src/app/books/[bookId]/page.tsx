@@ -17,7 +17,7 @@ export const generateMetadata = async ({
 
 export default function BookPage({ params }: PageProps<'/books/[bookId]'>) {
   return (
-    <Suspense fallback={<Loader className="py-[134px]" size="large" />}>
+    <Suspense fallback={<Loader size="large" />}>
       <BookDetails params={params} />
     </Suspense>
   );

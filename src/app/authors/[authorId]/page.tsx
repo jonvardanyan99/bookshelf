@@ -17,7 +17,7 @@ export const generateMetadata = async ({
 
 export default function AuthorPage({ params, searchParams }: PageProps<'/authors/[authorId]'>) {
   return (
-    <Suspense fallback={<Loader className="py-[134px]" size="large" />}>
+    <Suspense fallback={<Loader size="large" />}>
       <AuthorDetails params={params} searchParams={searchParams} />
     </Suspense>
   );

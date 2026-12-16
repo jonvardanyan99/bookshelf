@@ -77,7 +77,7 @@ const Component: React.FC<Props> = async ({ searchParams }) => {
         </ul>
       </nav>
       {isQueryLongEnough(query) ? (
-        <Suspense fallback={<Loader className="py-[144px]" size="large" />}>
+        <Suspense fallback={<Loader size="large" />}>
           {activeSearchType.slug === AUTHOR_SEARCH_TYPE.slug ? (
             <AuthorResults currentPage={currentPage} query={query} />
           ) : (

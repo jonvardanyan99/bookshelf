@@ -18,7 +18,7 @@ export default function SearchPage({ searchParams }: PageProps<'/search'>) {
       <Typography className="mb-[12px] text-h2!" id={TITLE_ID} variant="h1">
         Search
       </Typography>
-      <Suspense fallback={<Loader className="py-[144px]" size="large" />}>
+      <Suspense fallback={<Loader size="large" />}>
         <Search searchParams={searchParams} />
       </Suspense>
     </section>

@@ -74,7 +74,7 @@ const Component: React.FC<Props> = async ({ params, searchParams }) => {
         <Typography className="mb-[12px] text-h4!" id={BOOKS_TITLE_ID} variant="h2">
           Books
         </Typography>
-        <Suspense fallback={<Loader className="py-[144px]" size="large" />}>
+        <Suspense fallback={<Loader size="large" />}>
           <AuthorBooks authorId={authorId} currentPage={currentPage} titleId={BOOKS_TITLE_ID} />
         </Suspense>
       </section>

@@ -19,7 +19,7 @@ const Component: React.FC<Props> = ({ id, subgenre }) => {
       <Typography className="mb-[8px] text-body! font-semibold!" id={titleId} variant="h4">
         {subgenre.name}
       </Typography>
-      <Suspense fallback={<Loader className="py-[106px]" size="large" />}>
+      <Suspense fallback={<Loader className="py-[106px]!" size="large" />}>
         <BookList query={subgenre.query} sort={subgenre.sort} />
       </Suspense>
     </section>
