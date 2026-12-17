@@ -14,12 +14,7 @@ const Component: React.FC = async () => {
 
   return (
     actionToast && (
-      <ServerToast
-        cookieToDelete={TOAST_COOKIE}
-        key={actionToast.name}
-        message={actionToast.message}
-        type="success"
-      />
+      <ServerToast cookieToDelete={TOAST_COOKIE} message={actionToast.message} type="success" />
     )
   );
 };
