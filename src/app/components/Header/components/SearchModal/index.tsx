@@ -3,8 +3,9 @@
 import { memo, useState } from 'react';
 
 import { Modal } from '@/components/Modal';
+import { BOOK_SEARCH_TYPE } from '@/constants/searchTypes';
 
-import { BookSearch } from './components/BookSearch';
+import { LiveSearch } from './components/LiveSearch';
 
 interface Props {
   isOpen: boolean;
@@ -13,10 +14,17 @@ interface Props {
 
 const Component: React.FC<Props> = ({ isOpen, onClose }) => {
   const [inputValue, setInputValue] = useState('');
+  const [activeSearchType, setActiveSearchType] = useState(BOOK_SEARCH_TYPE);
 
   return (
-    <Modal aria-label="Search books" isOpen={isOpen} onClose={onClose} position="top">
-      <BookSearch inputValue={inputValue} onInputValueChange={setInputValue} onSubmit={onClose} />
+    <Modal aria-label="Search" isOpen={isOpen} onClose={onClose} position="top">
+      <LiveSearch
+        activeSearchType={activeSearchType}
+        inputValue={inputValue}
+        onInputValueChange={setInputValue}
+        onSearchTypeChange={setActiveSearchType}
+        onSubmit={onClose}
+      />
     </Modal>
   );
 };

@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     ]),
   images: {
     remotePatterns: [
-      new URL('https://covers.openlibrary.org/a/id/**'),
+      new URL('https://covers.openlibrary.org/a/olid/**?default=false'),
       new URL('https://covers.openlibrary.org/b/id/**'),
     ],
   },

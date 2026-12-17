@@ -1,8 +1,8 @@
 import { memo } from 'react';
 
+import { BookCard } from '@/components/BookCard';
 import { EmptyData } from '@/components/EmptyData';
 import { Pagination } from '@/components/Pagination';
-import { SearchResultCard } from '@/components/SearchResultCard';
 import { ServerToast } from '@/components/ServerToast';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
@@ -31,7 +31,7 @@ const Component: React.FC<Props> = async ({ currentPage, query }) => {
   }
 
   if (!searchResult.data) {
-    return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;
+    return <ServerToast message={TOAST_ERROR_MESSAGES.booksUnavailable} type="error" />;
   }
 
   const books = searchResult.data.docs;
@@ -54,7 +54,7 @@ const Component: React.FC<Props> = async ({ currentPage, query }) => {
       </Typography>
       <ul className="grid gap-[16px] md:grid-cols-2">
         {books.map((book) => (
-          <SearchResultCard book={book} key={book.key} />
+          <BookCard book={book} key={book.key} />
         ))}
       </ul>
       {pageCount > 1 && (

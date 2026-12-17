@@ -21,7 +21,7 @@ const Component: React.FC<Props> = async ({ coversSubject }) => {
   const coversResult = await fetchSubject({ subject: coversSubject });
 
   if (!coversResult.data) {
-    return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;
+    return <ServerToast message={TOAST_ERROR_MESSAGES.booksUnavailable} type="error" />;
   }
 
   const books = coversResult.data.works;

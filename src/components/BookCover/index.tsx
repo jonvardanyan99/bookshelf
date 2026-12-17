@@ -20,8 +20,7 @@ const Component: React.FC<Props> = ({ className, coverId, hasPlaceholderCaption,
       className,
       'rounded-[4px] shadow-cover after:absolute after:inset-y-0 after:left-0 after:w-[6px] after:bg-linear-to-r after:from-black/20 after:to-transparent',
     )}
-    getImageUrl={getBookCoverUrl}
-    imageId={coverId}
+    getImageUrl={coverId ? (imageSize) => getBookCoverUrl(coverId, imageSize) : undefined}
     placeholderCaption={hasPlaceholderCaption ? 'No cover' : undefined}
     size={size}
   />

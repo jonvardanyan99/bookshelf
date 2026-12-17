@@ -33,8 +33,8 @@ const SIZE_STYLES: Record<ComponentSize, SizeStyle> = {
 interface Props {
   alt: string;
   className: string;
-  getImageUrl: (imageId: number, imageSize: CoverSize) => string;
-  imageId?: number | null;
+  getImageUrl?: (imageSize: CoverSize) => string;
+  onImageError?: () => void;
   placeholderCaption?: string;
   size: ComponentSize;
 }
@@ -43,7 +43,7 @@ const Component: React.FC<Props> = ({
   alt,
   className,
   getImageUrl,
-  imageId,
+  onImageError,
   placeholderCaption,
   size,
 }) => {
@@ -57,12 +57,13 @@ const Component: React.FC<Props> = ({
         'relative flex shrink-0 flex-col items-center justify-center gap-[8px] overflow-hidden border border-gray-light bg-beige',
       )}
     >
-      {imageId ? (
+      {getImageUrl ? (
         <Image
           alt={alt}
           className="object-cover"
           fill
-          src={getImageUrl(imageId, sizeStyle.imageSize)}
+          onError={onImageError}
+          src={getImageUrl(sizeStyle.imageSize)}
           unoptimized
         />
       ) : (

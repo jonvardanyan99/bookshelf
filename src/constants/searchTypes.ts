@@ -1,9 +1,4 @@
-interface SearchType {
-  hint: string;
-  name: string;
-  placeholder: string;
-  slug: string;
-}
+import type { SearchType } from '@/types/models';
 
 export const BOOK_SEARCH_TYPE: SearchType = {
   hint: 'Search for a book by its title, author or topic',

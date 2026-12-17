@@ -12,7 +12,6 @@ export interface Author {
   death_date?: string;
   key: string;
   name: string;
-  photos?: number[];
   type: {
     key: '/type/author';
   };

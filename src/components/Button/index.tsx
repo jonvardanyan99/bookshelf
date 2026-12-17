@@ -14,7 +14,7 @@ const VARIANT_CLASS_NAMES: Record<Variant, string> = {
   ghost: 'hover:bg-gray-light active:text-primary',
   icon: 'hover:bg-gray-light active:text-primary',
   outlined:
-    'border border-gray-light bg-white hover:border-gray hover:bg-beige active:bg-gray-light',
+    'border border-gray-light bg-white hover:border-gray hover:bg-beige active:bg-gray-light aria-pressed:border-primary aria-pressed:bg-beige',
   primary:
     'border border-primary bg-primary text-white shadow-raised hover:bg-secondary hover:shadow-lifted active:shadow-none',
 };

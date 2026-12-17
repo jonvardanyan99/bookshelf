@@ -46,4 +46,4 @@ const Component: React.FC<Props> = ({ book }) => (
   </li>
 );
 
-export const SearchResultCard = memo(Component);
+export const BookCard = memo(Component);

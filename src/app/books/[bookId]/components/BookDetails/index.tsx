@@ -27,7 +27,7 @@ const Component: React.FC<Props> = async ({ params }) => {
   const book = await getBookOrExit(bookId);
 
   if (!book) {
-    return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;
+    return <ServerToast message={TOAST_ERROR_MESSAGES.bookUnavailable} type="error" />;
   }
 
   const description = (

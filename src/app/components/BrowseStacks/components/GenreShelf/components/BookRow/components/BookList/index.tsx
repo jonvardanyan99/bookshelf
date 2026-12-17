@@ -6,7 +6,7 @@ import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { searchWorks } from '@/services/openLibraryApi/search';
 import type { Subgenre } from '@/types/models';
 
-import { BookCard } from './components/BookCard';
+import { ShelfBookCard } from './components/ShelfBookCard';
 
 interface Props {
   query: Subgenre['query'];
@@ -17,7 +17,7 @@ const Component: React.FC<Props> = async ({ query, sort }) => {
   const searchResult = await searchWorks({ query, sort });
 
   if (!searchResult.data) {
-    return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;
+    return <ServerToast message={TOAST_ERROR_MESSAGES.booksUnavailable} type="error" />;
   }
 
   const books = searchResult.data.docs;
@@ -29,7 +29,7 @@ const Component: React.FC<Props> = async ({ query, sort }) => {
   return (
     <ul className="flex animate-fade-in scrollbar-thin gap-[16px] overflow-x-auto p-[4px_4px_12px_4px]">
       {books.map((book) => (
-        <BookCard book={book} key={book.key} />
+        <ShelfBookCard book={book} key={book.key} />
       ))}
     </ul>
   );

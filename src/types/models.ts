@@ -22,6 +22,13 @@ export interface Genre {
   title: string;
 }
 
+export interface SearchType {
+  hint: string;
+  name: string;
+  placeholder: string;
+  slug: string;
+}
+
 export interface ApiResult<ApiResponse> {
   data: ApiResponse | null;
   status: number | null;

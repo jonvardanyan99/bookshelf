@@ -1,13 +1,11 @@
-import { memo, Suspense } from 'react';
+import { memo } from 'react';
 
+import { AuthorPhoto } from '@/components/AuthorPhoto';
 import { Link } from '@/components/Link';
-import { Loader } from '@/components/Loader';
 import { Typography } from '@/components/Typography';
 import { ROUTES } from '@/constants/routes';
 import type { SearchAuthorsResponse } from '@/services/openLibraryApi/search/types';
 import { getLifeDates } from '@/utils/authorRecords';
-
-import { AuthorCardPhoto } from './components/AuthorCardPhoto';
 
 interface Props {
   author: SearchAuthorsResponse['docs'][number];
@@ -24,9 +22,7 @@ const Component: React.FC<Props> = ({ author }) => {
         href={ROUTES.author(author.key)}
         variant="plain"
       >
-        <Suspense fallback={<Loader className="p-[25px_14px]" />}>
-          <AuthorCardPhoto authorId={author.key} name={author.name} />
-        </Suspense>
+        <AuthorPhoto authorId={author.key} name={author.name} size="small" />
         <div className="wrap-anywhere">
           <Typography
             className="mb-[4px] text-body! font-medium! transition-colors group-hover:text-primary"

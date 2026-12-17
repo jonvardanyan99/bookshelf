@@ -1,5 +1,6 @@
 import { memo } from 'react';
 
+import { AuthorCard } from '@/components/AuthorCard';
 import { EmptyData } from '@/components/EmptyData';
 import { Pagination } from '@/components/Pagination';
 import { ServerToast } from '@/components/ServerToast';
@@ -10,8 +11,6 @@ import { AUTHOR_SEARCH_TYPE } from '@/constants/searchTypes';
 import { TOAST_ERROR_MESSAGES } from '@/constants/toasts';
 import { searchAuthors } from '@/services/openLibraryApi/search';
 import type { SearchAuthorsVariables } from '@/services/openLibraryApi/search/types';
-
-import { AuthorCard } from './components/AuthorCard';
 
 const RESULTS_PER_PAGE = 20;
 
@@ -24,7 +23,7 @@ const Component: React.FC<Props> = async ({ currentPage, query }) => {
   const searchResult = await searchAuthors({ limit: RESULTS_PER_PAGE, page: currentPage, query });
 
   if (!searchResult.data) {
-    return <ServerToast message={TOAST_ERROR_MESSAGES.openLibraryUnavailable} type="error" />;
+    return <ServerToast message={TOAST_ERROR_MESSAGES.authorsUnavailable} type="error" />;
   }
 
   const authors = searchResult.data.docs;

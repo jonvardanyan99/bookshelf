@@ -60,7 +60,7 @@ The guards catch mistakes and aren't a security boundary: edits made through she
 - API docs: https://openlibrary.org/developers/api
 - Covers API: https://openlibrary.org/dev/docs/api/covers
 
-Book covers (`/b/id/`) and author photos (`/a/id/`) come from `covers.openlibrary.org`, both allowed in `images.remotePatterns`.
+Book covers (`/b/id/`) and author photos (`/a/olid/`) come from `covers.openlibrary.org`, both allowed in `images.remotePatterns`.
 
 Vocabulary (`docs/conventions.md`, **One vocabulary per layer**): `src/services/openLibraryApi/` uses Open Library's words, and everything else uses Bookshelf's: **book** for its work (and a search `doc`), **genre** for its subject where users browse by it (the footer, About) and **topic** for a book's own subjects (the book page's Topics), **reading log** for its bookshelves. `Genre.coversSubject` holds the Open Library subject whose books a genre tile shows as covers.
 
@@ -99,22 +99,25 @@ Grouped by feature, then by the shared folders. A fact about one component sits 
 - A screen name is never cut. It can be 20 characters with no spaces, so it breaks anywhere (`wrap-anywhere`) in the menu. From `lg` it fits the header row on one line, so the header keeps the height `scroll-pt-header-offset` assumes.
 - **LogOutButton** is a client Log Out button that opens a confirm Modal (`center`, `alertdialog`) holding the log out form (in FormActionBoundary, its `action` is `logOut`) with Cancel and Log Out. It needs JavaScript, as the streamed Account itself does. Inside HeaderMenu the confirm stacks above the open menu, and Cancel returns to it.
 
-**SearchModal** (modeled on Open Library's search modal: books only, no filters):
+**SearchModal** (modeled on Open Library's search modal, for books and authors, no filters):
 
 - It is the shared Modal at `position="top"` with a fixed `h-[560px]`, so the panel doesn't jump while results load and the results list scrolls inside it.
-- SearchModal is always mounted and holds the input's value, so the query survives closing the modal and navigating. Its **BookSearch** child is mounted only while open.
-- BookSearch is `next/form`'s `Form` (a GET to `ROUTES.search`, the book search; `onSubmit` closes the modal) around SearchInput, named `SEARCH_QUERY_PARAM` and focused on open with the kept query selected (through its `ref`), so typing replaces it.
+- SearchModal is always mounted and holds the input's value and the chosen kind (`activeSearchType`, one of `SEARCH_TYPES`, books at first), so both survive closing the modal and navigating. Its **LiveSearch** child is mounted only while open.
+- LiveSearch renders `next/form`'s `Form` (a GET to `ROUTES.search` with a hidden `type` input for the chosen kind; `onSubmit` closes the modal) around SearchInput, named `SEARCH_QUERY_PARAM` and focused on open with the kept query selected (through its `ref`), so typing replaces it. Below it, a Books / Authors switch of outlined buttons with `aria-pressed` looks like the search page's tabs, and switching searches the typed query at once.
+- LiveSearch calls `useLiveSearch` (`src/hooks/`) once, with the chosen kind's service, slug and outage message, and tells the books and authors responses apart by their `books` or `authors` field (`in`), rendering BookCard or AuthorCard rows.
 - **When it searches:** `useDebounce` gives it the query 300ms after typing stops, and only a query with `MIN_SEARCH_QUERY_LENGTH` characters is searched (the input's `minLength` too, so Enter can't submit a shorter one). Reopening searches the kept query again at once (`useDebounce` starts with its value; `fetchOpenLibraryApi` has it cached).
-- **The request:** TanStack Query's `useQuery` calls `searchBooks` (our `/api/books` route) with its `signal`, which aborts a request whose query has been replaced. It is keyed `['books', query]` by the input's current query, but enabled only once the debounced query matches it, so while typing settles a query with a fresh cached result shows it at once instead of the loader.
+- **The request:** TanStack Query's `useQuery` calls `searchBooks` or `searchAuthors` (our `/api/books` and `/api/authors` routes) with its `signal`, which aborts a request whose query or kind has been replaced. It is keyed by the kind's `slug` and the query (`['books', query]`), the input's current query, but enabled only once the debounced query matches it, so while typing settles a query with a fresh cached result shows it at once instead of the loader.
 - **Freshness:** a successful result stays fresh for 5 minutes, so retyping a query shows it from the cache. A failed one (`data: null`) is stale at once, so retyping retries it.
-- **What it shows:** Loader while the input's query has no result yet, then EmptyData or a "Books" list of SearchResultCard and, when there are more, a "See all N books" link to the book search page. An `sr-only` `role="status"` announces "N books found".
-- **Failures:** a failed request shows the `openLibraryUnavailable` toast (its message as the `id`) from the `queryFn`, so it shows once per request, never for a cached result. An aborted one rejects instead (see `fetchBookshelfApi`).
+- **What it shows:** Loader while the input's query has no result yet, then EmptyData or the list of cards and, when there are more, a "See all N books" (or authors) link to that kind's search page. An `sr-only` `role="status"` announces "N books found".
+- **Failures:** a failed request shows its kind's outage toast (`booksUnavailable` or `authorsUnavailable`, passed to `useLiveSearch`, its message as the `id`) from the `queryFn`, so it shows once per request, never for a cached result. An aborted one rejects instead (see `fetchBookshelfApi`).
 
 `src/app/api/books/route.ts` (`GET /api/books?q=`) serves SearchModal's live results:
 
 - A `q` shorter than `MIN_SEARCH_QUERY_LENGTH` returns 400 without calling Open Library.
 - Otherwise it returns `SearchBooksResponse` (`bookCount` and the first 10 `books`, from `searchWorksByText`, cached by `fetchOpenLibraryApi`), with zero books when Open Library rejects the query with a 422.
 - It returns 502 when Open Library didn't answer.
+
+`src/app/api/authors/route.ts` (`GET /api/authors?q=`) does the same for authors: `SearchAuthorsResponse` (`authorCount` and the first 10 `authors`, from Open Library's `searchAuthors`), and 502 for any failure, since the author search rejects no query.
 
 ### Home page (`src/app/page.tsx`)
 
@@ -142,19 +145,18 @@ The account page (`/account`, `ROUTES.account`) keeps its heading in the static 
 
 **Search** trims `q`, reads `page` with `getPageNumber` and renders:
 
-1. The `<search>` form: a `next/form` GET to `ROUTES.search` with SearchInput, a hidden `type` input that keeps the open kind and a Search button. The input needs `MIN_SEARCH_QUERY_LENGTH` characters, is pre-filled with the query and is keyed by it, so a search from the header's SearchModal while the page is open shows its new query instead of the old one.
+1. The `<search>` form: a `next/form` GET to `ROUTES.search` with SearchInput, a hidden `type` input that keeps the open kind and a Search button. The input needs `MIN_SEARCH_QUERY_LENGTH` characters, is pre-filled with the query and is keyed by it, so a search from the header's SearchModal while the page is open shows its new query instead of the text last typed in the input.
 2. The Books / Authors tabs: a `nav` of outlined links with `aria-current` on the open kind, each keeping `q` and going back to page 1.
 3. The type's hint, or its results in their own `<Suspense>`.
 
 **Results**, for both kinds: the count, the rows (20 per page, in two columns from `md`, so a page of 20 doesn't leave the right half empty; AuthorBooks does the same, SearchModal keeps one) and Pagination (keeping `q` and its own `type`). No matches and a page past the end both show EmptyData.
 
-- **BookResults** calls `searchWorksByText` (Open Library's relevance order) and shows one SearchResultCard per book. A query Open Library rejects (422, such as "the" alone) shows EmptyData.
+- **BookResults** calls `searchWorksByText` (Open Library's relevance order) and shows one BookCard per book. A query Open Library rejects (422, such as "the" alone) shows EmptyData.
 - **AuthorResults** calls `searchAuthors` (most books first, since Open Library's relevance order puts lesser-known namesakes first) and shows one AuthorCard per author: AuthorPhoto at `small`, name, life dates, book count and top book, linking to the author page.
-- **AuthorCardPhoto**, in its own `<Suspense>` in each card, fetches the author's record with `fetchAuthor` for its `photos`, since the search doesn't return photo ids. A 404, merged or deleted author gets the placeholder. When the fetch fails it shows the placeholder beside the `authorPhotosUnavailable` toast, as BookDetailsCover does.
 
 ### Book page (`src/app/books/[bookId]/`)
 
-Modeled on Open Library's work page; every BookCard and SearchResultCard links to it. `page.tsx` passes its `params` promise to BookDetails inside `<Suspense>`.
+Modeled on Open Library's work page; every ShelfBookCard and BookCard links to it. `page.tsx` passes its `params` promise to BookDetails inside `<Suspense>`.
 
 **`getBookOrExit`** (`src/lib/books.ts`) gets the book for both `generateMetadata` (the book's title) and BookDetails, so the tab title and the page always agree:
 
@@ -166,7 +168,7 @@ Modeled on Open Library's work page; every BookCard and SearchResultCard links t
 
 **BookDetails** renders the cover, title, first publish year, authors, stats, description and topics (one pill each, without duplicates). The description (6 lines) and the topics (3 rows) collapse inside ExpandablePreview, and ReactMarkdown renders the description. These children fetch their own data in their own `<Suspense>`:
 
-- **BookDetailsCover** holds the whole cover choice: the work's own cover (`covers`) or, since many works have none while an edition does, the `cover_i` the Search API reports for the book (`searchWorkById`), the same cover its BookCard shows. When that search fails it shows BookCover's placeholder beside the `bookDetailsUnavailable` toast (a fragment, one of the two exceptions to returning only the toast, with AuthorCardPhoto), so the layout doesn't move.
+- **BookDetailsCover** holds the whole cover choice: the work's own cover (`covers`) or, since many works have none while an edition does, the `cover_i` the Search API reports for the book (`searchWorkById`), the same cover its ShelfBookCard shows. When that search fails it shows BookCover's placeholder beside the `bookDetailsUnavailable` toast (a fragment, the one exception to returning only the toast), so the layout doesn't move.
 - **FirstPublishYear** shows the Search API's `first_publish_year`, from the same cached `searchWorkById` call, since the work's own `first_publish_date` is free text that is often missing or an edition's date, such as 2001 for The Lord of the Rings. It shows nothing when the search has no year.
 - **AuthorNames** links each author to the author page, once each and skipping a 404, merged or deleted author. When any author fails to load (not a 404), it shows only the toast, so a partial author list never passes for the full one.
 - **BookStats** shows the ratings, with RatingStars showing the average as five stars rounded to the nearest half, and the reading-log counts.
@@ -177,7 +179,7 @@ Modeled on Open Library's author page; AuthorNames on the book page, AuthorCard 
 
 - `generateMetadata` (the author's name) and AuthorDetails share `getAuthorOrExit` (`src/lib/authors.ts`): `notFound()` for an id that isn't `OL…A`, an unknown and a deleted author, a redirect for a merged one.
 - **AuthorDetails** shows AuthorPhoto at `large`, the name, life dates (`getLifeDates`), the Bio in ExpandablePreview and ReactMarkdown, then a Books section.
-- **AuthorBooks**, in its own `<Suspense>`, takes the `currentPage` AuthorDetails reads from `searchParams` with `getPageNumber`, as Search passes its own. It lists the author's books with `searchWorksByAuthor` (20 per page, Open Library's relevance order, which puts the best known first) as SearchResultCard rows with Pagination, whose links jump to the Books heading (its `id` is AuthorBooks' `titleId`).
+- **AuthorBooks**, in its own `<Suspense>`, takes the `currentPage` AuthorDetails reads from `searchParams` with `getPageNumber`, as Search passes its own. It lists the author's books with `searchWorksByAuthor` (20 per page, Open Library's relevance order, which puts the best known first) as BookCard rows with Pagination, whose links jump to the Books heading (its `id` is AuthorBooks' `titleId`).
 - The book count comes from the Search API, so it can differ from the author search's `work_count`.
 
 ### Accounts and sessions
@@ -230,17 +232,18 @@ Its endpoints, grouped by domain:
 - `search/`, the Search API:
   - `searchWorks`: the home page's book rows, English works with full text, 20 per row, `trending` by default.
   - `searchWorksByText`: the book search page's results and the header's live results, by `query`, `page` and `limit`, with `numFound` and each book's `first_publish_year`, without those filters or a sort.
-  - `searchWorksByAuthor`: the author page's books, by `authorId`, `page` and `limit`, with the same fields as `searchWorksByText`. So `SearchWorksByTextResponse` and `SearchWorksByAuthorResponse` are both `WorkSearchResults`, whose books SearchResultCard renders.
+  - `searchWorksByAuthor`: the author page's books, by `authorId`, `page` and `limit`, with the same fields as `searchWorksByText`. So `SearchWorksByTextResponse` and `SearchWorksByAuthorResponse` are both `WorkSearchResults`, whose books BookCard renders.
   - `searchWorkById`: one work's `cover_i` and `first_publish_year`, by `workId`, without those filters.
   - `searchAuthors`: the author search, by `query`, `page` and `limit`, sorted by `work_count`, without authors of no books (duplicate and empty records; `work_count:[1 TO *]`). The query is in brackets so its `OR` can't bypass the filter, and its search syntax characters are escaped, since Open Library searches a query with a stray one as plain text only while nothing is added to it.
 
-**`bookshelfApi/index.ts`** (`fetchBookshelfApi`) is the browser's helper for our own routes: native `fetch` on the current origin with the caller's `AbortSignal` plus a 10-second timeout, no caching, and the same `{ data, status }` result. The exception: it rethrows when the caller's signal aborted, so TanStack Query drops the cancelled request and BookSearch's `!data` means only an outage. `bookshelfApi/books/` holds `searchBooks`, by `query`, and `SearchBooksResponse`, shared with the route.
+**`bookshelfApi/index.ts`** (`fetchBookshelfApi`) is the browser's helper for our own routes: native `fetch` on the current origin with the caller's `AbortSignal` plus a 10-second timeout, no caching, and the same `{ data, status }` result. The exception: it rethrows when the caller's signal aborted, so TanStack Query drops the cancelled request and `useLiveSearch`'s `!data` means only an outage. `bookshelfApi/books/` holds `searchBooks`, by `query`, and `SearchBooksResponse`, shared with the route, and `bookshelfApi/authors/` the same for authors (`searchAuthors`, `SearchAuthorsResponse`).
 
-**What a failure shows:** a 404 book or author is handled where it's fetched (`getBookOrExit`, `getAuthorOrExit`, AuthorNames, AuthorCardPhoto). Everywhere else `!data` is the outage, shown through ServerToast with one of these `TOAST_ERROR_MESSAGES`. ServerToast uses the message as the toast `id`, so several components show one toast:
+**What a failure shows:** a 404 book or author is handled where it's fetched (`getBookOrExit`, `getAuthorOrExit`, AuthorNames). Everywhere else `!data` is the outage, shown through ServerToast with one of these `TOAST_ERROR_MESSAGES`. ServerToast uses the message as the toast `id`, so several components show one toast:
 
-- `openLibraryUnavailable`: GenreCovers, BookList, BookResults, BookDetails, AuthorDetails, AuthorBooks and AuthorResults, which fetch their own data and render only the toast when it fails. SearchModal shows the same toast for the `/api/books` route's 502.
+- `booksUnavailable`: GenreCovers, BookList, BookResults and AuthorBooks, which fetch their own data and render only the toast when it fails, and LiveSearch for the `/api/books` route's 502.
+- `authorsUnavailable`: AuthorResults the same way, and LiveSearch for the `/api/authors` route's 502.
+- `bookUnavailable` and `authorUnavailable`: BookDetails and AuthorDetails the same way, which show one book or author, so their message is singular.
 - `bookDetailsUnavailable`: AuthorNames, BookStats, BookDetailsCover and FirstPublishYear, whose page still shows the book.
-- `authorPhotosUnavailable`: AuthorCardPhoto, whose card still shows the author.
 
 ### Shared components (`src/components/`)
 
@@ -261,15 +264,15 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 
 **Images:**
 
-- **PortraitImage** is what BookCover and AuthorPhoto share: the portrait box at a `size` (200×300, 120×180, 44×66), with its image from the caller's `getImageUrl` (the Covers API helper) or, when there is none, its placeholder: a crossed-out image icon with the caller's optional `placeholderCaption` in gray below it. The caller passes its look as `className`.
+- **PortraitImage** is what BookCover and AuthorPhoto share: the portrait box at a `size` (200×300, 120×180, 44×66), with its image from the caller's `getImageUrl` (the Covers API helper for the box's image size) or, when the caller passes none, its placeholder: a crossed-out image icon with the caller's optional `placeholderCaption` in gray below it. The caller passes its look as `className`.
 - Its image is `unoptimized`, loaded straight from the Covers API, which already serves each image at the size requested (`M` for the 44×66 box, `L` for the others, wide enough for a 3:2 landscape image that fills the box's height under `object-cover`). Vercel's image optimizer counted every cover, width and format as a transformation and used most of the free tier's monthly 5,000.
-- **BookCover** (BookCard, BookDetailsCover, GenreCovers and SearchResultCard): PortraitImage with 4px corners, `shadow-cover`, the spine shading and the caller's `className` for the hover lift. It fetches nothing, so client components (SearchResultCard in SearchModal) can render it too. The Search API cover fallback lives in BookDetailsCover, since BookCard's and GenreCovers' ids already come from the Search and Subjects APIs, where a search would find nothing.
-- **AuthorPhoto** (the author page and AuthorCardPhoto): PortraitImage with 8px corners and the first positive id in `photos`, since Open Library lists `-1` among them.
-- Both show their caption ("No cover", "No photo") only when the caller passes `hasPlaceholderCaption`: BookCard, BookDetailsCover and the author page do; a `small` box has no room for it.
+- **BookCover** (ShelfBookCard, BookDetailsCover, GenreCovers and BookCard): PortraitImage with 4px corners, `shadow-cover`, the spine shading and the caller's `className` for the hover lift. It fetches nothing, so client components (BookCard in SearchModal) can render it too. The Search API cover fallback lives in BookDetailsCover, since ShelfBookCard's and GenreCovers' ids already come from the Search and Subjects APIs, where a search would find nothing.
+- **AuthorPhoto** (the author page and AuthorCard): PortraitImage with 8px corners, by `authorId`. The Covers API serves an author's photo directly by author id, the same image as by photo id, so no request for the author's record is needed. It answers 404 (`default=false`) for an author without one, so AuthorPhoto is a client component that shows the placeholder when the image fails to load, after an empty box for a moment. It needs no `key`: Next mounts a new page for each author (its router keys a dynamic segment by its value), so one author's missing photo isn't kept for the next. Author ids aren't rate-limited (130 photos in 10 seconds all loaded), unlike the API's other lookups.
+- Both show their caption ("No cover", "No photo") only when the caller passes `hasPlaceholderCaption`: ShelfBookCard, BookDetailsCover and the author page do; a `small` box has no room for it.
 
-**SearchResultCard** (the search page, the author page and SearchModal) is one search result row: cover, title, authors, first publish year, linking to the book page.
+**BookCard** (the search page, the author page and SearchModal) is one book result row: cover, title, authors, first publish year, linking to the book page. **AuthorCard** (the search page and SearchModal) is one author result row: photo, name, life dates, book count and top book, linking to the author page.
 
-**Long words:** text from Open Library breaks anywhere (`wrap-anywhere`), since real titles and names hold words too long for a phone row, such as "Lexie en pneumonoultramicroscopicsilicovolcanoconiosis" or "Entwicklungsländer/Afrikastudienstelle". The class is on the text columns of SearchResultCard, AuthorCard and the book and author pages, and on the count lines of BookResults and AuthorResults, which repeat the query.
+**Long words:** text from Open Library breaks anywhere (`wrap-anywhere`), since real titles and names hold words too long for a phone row, such as "Lexie en pneumonoultramicroscopicsilicovolcanoconiosis" or "Entwicklungsländer/Afrikastudienstelle". The class is on the text columns of BookCard, AuthorCard and the book and author pages, and on the count lines of BookResults and AuthorResults, which repeat the query.
 
 **ExpandablePreview** (the book page's description and topics, the author page's Bio) is a client component that fades the clipped bottom and shows its Read more / Show all toggle (with a chevron that turns up while expanded) only while the content overflows (measured with a `ResizeObserver`, so it follows the window width). It expands when focus enters the hidden part. Without JavaScript the preview stays collapsed.
 
@@ -290,7 +293,7 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 
 **Smaller ones:**
 
-- **SearchInput** (BookSearch and Search): a magnifying glass icon beside a styled `type="search"` input. Its props are the input's own, spread onto it, except `className`, which places the row. It has no state or effects, so each caller sets the name, label, value, change handler and focus it needs.
+- **SearchInput** (LiveSearch and Search): a magnifying glass icon beside a styled `type="search"` input. Its props are the input's own, spread onto it, except `className`, which places the row. It has no state or effects, so each caller sets the name, label, value, change handler and focus it needs.
 - **Loader**: at `large` it has `py-[144px]` (320px tall with its spinner) for page and section fallbacks. BookRow, whose row has a known height, overrides it with `py-[106px]!`. The other sizes have no padding of their own.
 - **TextField**: a label, an input and its errors. A `password` field has an eye button inside the input that shows and hides the typed password, and turns off spellcheck and auto-capitalizing, which browsers apply to the visible text. `globals.css` hides Edge's own reveal button (`::-ms-reveal`), so only ours shows.
 - **EmptyData**: the gray "Nothing here yet." a fetched list or field shows when it comes back empty, such as a book's Description or Topics.
@@ -299,17 +302,17 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 
 ### Constants (`src/constants/`)
 
-- `routes.ts`: `ROUTES` (`account`, `booksApi`, `home`, `logIn`, `search`, `signUp`, and `author(authorId)`, `book(bookId)`).
+- `routes.ts`: `ROUTES` (`account`, `authorsApi`, `booksApi`, `home`, `logIn`, `search`, `signUp`, and `author(authorId)`, `book(bookId)`).
 - `search.ts`:
-  - `SEARCH_QUERY_PARAM`, `q`: the search query's URL parameter, shared by the header's BookSearch, Search, the `/api/books` route and `searchBooks`.
-  - `SEARCH_TYPE_PARAM`, `type`: the search page's kind of results.
+  - `SEARCH_QUERY_PARAM`, `q`: the search query's URL parameter, shared by the header's LiveSearch, Search, the `/api/books` and `/api/authors` routes and their services.
+  - `SEARCH_TYPE_PARAM`, `type`: the kind of results, on the search page and in the header's LiveSearch form.
   - `MIN_SEARCH_QUERY_LENGTH`, 3: the shortest query Open Library's Search API accepts (it answers a shorter one with a 422). The author search accepts any query, but uses the same minimum so both kinds follow one rule.
-- `searchTypes.ts`: `SEARCH_TYPES`, the search page's kinds, `BOOK_SEARCH_TYPE` first as the default and `AUTHOR_SEARCH_TYPE`, each its own constant so a link to one kind reads its `slug` instead of a literal.
+- `searchTypes.ts`: `SEARCH_TYPES`, the kinds of search on the search page and in SearchModal, `BOOK_SEARCH_TYPE` first as the default and `AUTHOR_SEARCH_TYPE`, each its own constant so a link to one kind reads its `slug` instead of a literal.
 - `genres.ts`: `GENRES`, the Browse the stacks genres and their subgenres.
 - `cookies.ts`: `TOAST_COOKIE`.
 - `toasts.ts`:
   - `TOAST_SUCCESS_MESSAGES`: the success messages for actions that redirect, a list of `{ message, name }` whose names are the `ToastName` the toast cookie holds.
-  - `TOAST_ERROR_MESSAGES`: every error toast, keyed by name: `unexpected` (shared by actions and FormActionBoundary), `connectionLost` (FormActionBoundary's offline error) and the three outage messages listed under **Services**.
+  - `TOAST_ERROR_MESSAGES`: every error toast, keyed by name: `unexpected` (shared by actions and FormActionBoundary), `connectionLost` (FormActionBoundary's offline error) and the five outage messages listed under **Services**.
 - `formFields.ts`: `PASSWORD_FIELD`, the password field's name in schemas and inputs.
 - `links.ts`:
   - `OPEN_LIBRARY_LINKS`: the openlibrary.org pages the footer, Community and About link out to: `home` for About's credit, and the rest for what Bookshelf leaves to Open Library (developer docs, data dumps, bots, catalog editing and librarians).
@@ -320,23 +323,25 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 - `formSchemas.ts`: the Zod schemas and `ERROR_MESSAGES`.
 - `forms.ts`: `parseForm` reads and validates a form for an action.
 - `routes.ts`:
-  - `getRouteWithParams`: a route plus its query string, for every link that carries search params (GenreTile, Pagination, Search's tabs, BookSearch's "See all" link and the author search links in the footer, About and the Find Authors welcome card). The route is typed as one of `ROUTES`' plain paths or what one of its functions returns (`/authors/${string}`, which is why they return `as const` template literals), so any other string fails type-check.
+  - `getRouteWithParams`: a route plus its query string, for every link that carries search params (GenreTile, Pagination, Search's tabs, LiveSearch's "See all" link and the author search links in the footer, About and the Find Authors welcome card). The route is typed as one of `ROUTES`' plain paths or what one of its functions returns (`/authors/${string}`, which is why they return `as const` template literals), so any other string fails type-check.
   - `getPageNumber` (the search and author pages): a `page` search param as a positive integer, 1 for anything else. It is capped at 100,000,000, since Open Library's search fails on a page whose offset doesn't fit a 32-bit integer (a capped page is past the end, so it shows EmptyData).
 - `cookies.ts`: the client-only `deleteCookie`.
-- `search.ts`: `isQueryLongEnough`, whether a query has `MIN_SEARCH_QUERY_LENGTH` characters, counted as code points like Open Library does (BookSearch, Search and the `/api/books` route).
+- `search.ts`: `isQueryLongEnough`, whether a query has `MIN_SEARCH_QUERY_LENGTH` characters, counted as code points like Open Library does (`useLiveSearch`, Search and the two search routes).
 - `bookRecords.ts`: pure helpers for Open Library's book ids and records, beside the fetching `lib/books.ts`: `getBookId` (`/works/OL…W` → `OL…W`), `isBookId`, and `isBook` and `isMergedBook`, type guards for `fetchWork`'s three record kinds (a book, a merged book's redirect and a deleted book), which TypeScript can't narrow by their nested `type.key`.
 - `authorRecords.ts`: the same for authors: `getAuthorId` (`/authors/OL…A` → `OL…A`), `isAuthorId`, `isAuthor`, `isMergedAuthor`, and `getLifeDates` ("birth – death", "Born …" or "Died …") for the author page and AuthorCard.
 
 ### Hooks (`src/hooks/`) and types (`src/types/`)
 
 - `useFormAction.ts`: `useActionState` on the Server Action itself, so forms work without JavaScript, plus an effect that shows the `toastError` it returns.
-- `useDebounce.ts`: a value that updates only once it stops changing for the given delay (BookSearch's query).
+- `useDebounce.ts`: a value that updates only once it stops changing for the given delay (`useLiveSearch`'s query).
+- `useLiveSearch.ts`: LiveSearch's search of the chosen kind (books or authors): the debounce, the request, its freshness and the outage toast.
 - `models.ts`:
   - `ParsedForm`: the result of `parseForm`.
   - `ApiResult`: the result of every service's shared request helper (`fetchOpenLibraryApi`, `fetchBookshelfApi`).
   - `ToastType`: the kinds of toast ServerToast can show.
   - `CoverSize`: the Covers API's image sizes, used by `getBookCoverUrl`, `getAuthorPhotoUrl` and PortraitImage.
   - `ComponentSize`: the shared components' standard size set (`large`, `medium`, `small`): Loader, PortraitImage, BookCover and AuthorPhoto.
+  - `SearchType`: the shape of `SEARCH_TYPES`.
   - `Genre` (with `coversSubject`) and its `Subgenre`: the shapes of `GENRES`.
 - `formStates.ts`: form state types, each the shared `FormState` (`errors`, `message`, `toastError`, `values`) with its own schema's field names.
 - `env.d.ts`: types `DATABASE_URL`, `OPEN_LIBRARY_URL` and `SESSION_SECRET` as strings; they are always set, so the code reads them without checks.
@@ -352,11 +357,11 @@ Light theme only: there is no dark mode, so never use `dark:` variants.
 - **Colors:** `white` #ffffff (cards, inputs), `black` #1f1b16 (text), `primary` #7a2e2e / `secondary` #5e2222 (buttons, links, hover), `error` #b3261e, `success` #2f6b4f, `beige` #faf7f2 (page), `gray` #6b6259 (secondary text), `gray-light` #e7e0d6 (borders), `gold` #c08a3e (decorations only, too light for text).
 - **Font:** Inter.
 - **Typography variants:** `h1|h2|h3|h4|body|subtitle|caption` → 48/36/28/22/16/14/12px. A page's `h1` is `text-h2!` (36px) on content pages, whose title sits above a list or details (the book, author and search pages), and `text-h2! md:text-h1!` (36px below `md`, 48px from it) on standalone pages; the home page's welcome title is `text-h4!`.
-- **Button variants:** `primary` (filled), `outlined` (white with a border), `ghost` (no background until hover, so it goes on a background lighter than `gray-light`), `icon` (the `ghost` look on a centered 36px square, for a button that shows only an icon: the menu and close buttons, and TextField's show password button at 28px). Default size `h-[36px] px-[16px] text-body` (except `icon`), on one line (`whitespace-nowrap`).
+- **Button variants:** `primary` (filled), `outlined` (white with a border), `ghost` (no background until hover, so it goes on a background lighter than `gray-light`), `icon` (the `ghost` look on a centered 36px square, for a button that shows only an icon: the menu and close buttons, and TextField's show password button at 28px). `outlined` shows the same selected look as Link's when the button has `aria-pressed` (SearchModal's Books / Authors switch). Default size `h-[36px] px-[16px] text-body` (except `icon`), on one line (`whitespace-nowrap`).
 - **Link variants:** `inline` (underlined primary text, for a link in a paragraph), `text` (primary text without an underline, for a list of links: the footer), `plain` (no look: the logo), `outlined` and `primary` (the same look as Button's). `outlined` shows a selected look (primary border, beige background) when the link has `aria-current` (the open genre tile, Search's open tab, Pagination's current page).
 - **Icons:** Lucide SVG files in `src/assets/icons/` (no icon package), with the stroke set to a token color in the file (`primary` on cards and the header's nav buttons, `gray` on the search button, `gold` on decorative fact icons, `white` on primary buttons, `black` on `icon` buttons (the menu, close and show password buttons) and on outlined buttons' chevrons (the book page's Read more / Show all toggles, Pagination's Previous / Next); `gold` and `gray-light` fills on the rating stars), since `next/image` can't pass `currentColor`. The one exception is the browser's clear button in a `type="search"` input, which only CSS can style: `globals.css` replaces it with `x.svg` as a mask painted `gray`, fading to `black` on hover.
 - **Shadows:** `shadow-raised` for cards, tiles, filled buttons and the header; `shadow-lifted` for hovered tiles and filled buttons, and for toasts and modal panels; `shadow-cover` for book covers and `shadow-cover-lifted` for a hovered one. The lifted shadows have a negative spread so the scroll rows' padding doesn't clip them.
-- **Book hover:** the cover in BookCard and SearchResultCard rises 4px with `shadow-cover-lifted` and its title turns `primary`.
+- **Book hover:** the cover in ShelfBookCard and BookCard rises 4px with `shadow-cover-lifted` and its title turns `primary`.
 - **Fade in:** `animate-fade-in` (200ms, opacity only) on content that streams in: the home page's book rows, the search results, the book page, and the author page and its books.
 - **Scrollbars:** `scrollbar-thin` (a `@utility` in `globals.css`: a thin `gray` thumb on a transparent track) on every horizontal scroll row (`overflow-x-auto`): the welcome cards, the genre tiles and the book rows, and on SearchModal's results list, which scrolls vertically. Each row's padding is `p-[4px_4px_12px_4px]`: 4px of room for its items' shadows, focus outline (2px, 2px away) and hover lift, and 12px at the bottom so the scrollbar sits clear of the items. The page's own scrollbar stays native.
 - **Header offset:** `scroll-pt-header-offset` (77px: the sticky header's 65px plus the 12px gap below it) on `<html>` in `layout.tsx` (**Values that depend on another component** in `docs/conventions.md`), for links to an `#id` (a genre shelf's subgenre rows, the skip link, footnotes) and Next.js's scroll to the top of a new page. Update it whenever the header's height changes.
