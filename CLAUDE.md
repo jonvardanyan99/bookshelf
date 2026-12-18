@@ -62,7 +62,7 @@ The guards catch mistakes and aren't a security boundary: edits made through she
 
 Book covers (`/b/id/`) and author photos (`/a/olid/`) come from `covers.openlibrary.org`, both allowed in `images.remotePatterns`.
 
-Vocabulary (`docs/conventions.md`, **One vocabulary per layer**): `src/services/openLibraryApi/` uses Open Library's words, and everything else uses Bookshelf's: **book** for its work (and a search `doc`), **genre** for its subject where users browse by it (the footer, About) and **topic** for a book's own subjects (the book page's Topics), **reading log** for its bookshelves. `Genre.coversSubject` holds the Open Library subject whose books a genre tile shows as covers.
+Vocabulary (`docs/conventions.md`, **One vocabulary per layer**): `src/services/openLibraryApi/` uses Open Library's words, and everything else uses Bookshelf's: **book** for its work (and a search `doc`), **genre** for its subject where users browse by it (the home page's stacks, the genre pages, the footer, About) and **topic** for a book's own subjects (the book page's Topics), **reading log** for its bookshelves. `Genre.coversSubject` holds the Open Library subject whose books a genre tile shows as covers.
 
 ## Architecture
 
@@ -125,9 +125,11 @@ It renders WelcomeCards, BrowseStacks, Community and About (in `src/app/componen
 
 **BrowseStacks** (Browse the stacks):
 
-- The open genre lives in the URL (`/?stack=<slug>`, Featured when missing or unknown), and the genre tiles are links.
+- The tiles are `STACK_GENRES`: Featured first, then the 11 genres.
+- The open genre lives in the URL (`/?stack=<slug>`, `FEATURED_GENRE` when missing or unknown), and the genre tiles are links. They switch the shelf in place and don't open the genre page.
 - `page.tsx` passes its `searchParams` promise unawaited to BrowseStacks, whose heading stays in the static shell. GenreBrowser, inside `<Suspense>`, is the only component that awaits it, and passes plain props: the open genre's slug to GenreTiles (`activeSlug`) and the open genre to GenreShelf.
 - GenreShelf (a trending row and one row per subgenre, each a Search API query defined in `GENRES`) streams in inside its own `<Suspense>`.
+- Beside its heading, GenreShelf shows a "See all <genre> books" link to the genre page, except on Featured, which has no genre page.
 
 ### Account pages (`src/app/account/`)
 
@@ -149,7 +151,7 @@ The account page (`/account`, `ROUTES.account`) keeps its heading in the static 
 2. The Books / Authors tabs: a `nav` of outlined links with `aria-current` on the open kind, each keeping `q` and going back to page 1.
 3. The type's hint, or its results in their own `<Suspense>`.
 
-**Results**, for both kinds: the count, the rows (20 per page, in two columns from `md`, so a page of 20 doesn't leave the right half empty; AuthorBooks does the same, SearchModal keeps one) and Pagination (keeping `q` and its own `type`). No matches and a page past the end both show EmptyData.
+**Results**, for both kinds: the count, the rows (20 per page, in two columns from `md`, so a page of 20 doesn't leave the right half empty; AuthorBooks and GenreBooks do the same, SearchModal keeps one) and Pagination (keeping `q` and its own `type`). No matches and a page past the end both show EmptyData.
 
 - **BookResults** calls `searchWorksByText` (Open Library's relevance order) and shows one BookCard per book. A query Open Library rejects (422, such as "the" alone) shows EmptyData.
 - **AuthorResults** calls `searchAuthors` (most books first, since Open Library's relevance order puts lesser-known namesakes first) and shows one AuthorCard per author: AuthorPhoto at `small`, name, life dates, book count and top book, linking to the author page.
@@ -182,13 +184,23 @@ Modeled on Open Library's author page; AuthorNames on the book page, AuthorCard 
 - **AuthorBooks**, in its own `<Suspense>`, takes the `currentPage` AuthorDetails reads from `searchParams` with `getPageNumber`, as Search passes its own. It lists the author's books with `searchWorksByAuthor` (20 per page, Open Library's relevance order, which puts the best known first) as BookCard rows with Pagination, whose links jump to the Books heading (its `id` is AuthorBooks' `titleId`).
 - The book count comes from the Search API, so it can differ from the author search's `work_count`.
 
+### Genre pages (`src/app/genres/`)
+
+A genre index and one page per genre in `GENRES`, modeled on Open Library's `/subjects` index and subject pages. Featured isn't a genre, so it has neither. Its query is a popularity query, not a subject, and its rows each use their own sort, which a genre page's single sort would lose.
+
+- **Links to them:** the home shelf's "See all" link, About's "genres" and the footer's Genres link go to the index. The index's own cards link to each genre page, and each genre page has an "All genres" link beside its heading, back to the index (the same look as the home shelf's "See all").
+- **The index** (`/genres`, `ROUTES.genres`) is static, built from `GENRES` with no fetch. Its GenreCard grid has 1 column, 2 from `sm` and 3 from `lg`. Each card holds the genre's name, linking to its page, and its subgenres as links to that page with `?subgenre=`.
+- **A genre page** (`/genres/[genreSlug]?subgenre=…&page=…`, `ROUTES.genre(genreSlug)`): `generateMetadata` (the genre's name) and GenreDetails share `getGenreOrExit` (`src/lib/genres.ts`), which calls `notFound()` for a slug not in `GENRES`. Slugs are case-sensitive, as `?stack=` is.
+- **GenreDetails** awaits `params` and `searchParams`. It renders the name and a nav of subgenre tabs: outlined links with `aria-current`, with "All" (the genre's own query, a link with no params) first. The tabs wrap on narrow screens. An unknown or missing `subgenre` shows All.
+- **GenreBooks**, in its own `<Suspense>`, mirrors AuthorBooks. It lists the chosen tab's books with `searchWorksBySubject` (20 per page) as BookCard rows in two columns from `md`, with the count, and Pagination that keeps `subgenre` (no `targetId`, as on the search page). A page past the end shows EmptyData.
+
 ### Accounts and sessions
 
 Open Library's API has no account endpoints, so accounts live in our own database, managed by Better Auth.
 
 - `src/actions/auth.ts`: the `signUp`, `logIn`, `logOut` and `deleteAccount` Server Actions. `deleteAccount` checks the password with Better Auth's `verifyPassword`, deletes the user with `deleteUser` (`dal.ts`) and calls `signOut` to clear the cookies.
 - `src/proxy.ts`: on a GET, redirects a logged-in user from the Log In and Sign Up pages to home and a logged-out one from the account page to Log In. When the session lookup fails, it leaves the request to the page. It passes on Better Auth's `Set-Cookie` that clears a session cookie whose session no longer exists (logged out elsewhere, expired or its user deleted).
-- `src/lib/` is server-only code. Besides the files below and the two `get…OrExit` lookups above:
+- `src/lib/` is server-only code. Besides the files below and the three `get…OrExit` lookups above:
   - `dal.ts`: `getCurrentUser`, through `auth.api.getSession`, and `deleteUser`, which deletes the user's sessions, accounts and user row in one `db.batch`, so everything goes or nothing does. Better Auth's own `deleteUser` runs separate deletes, and one failing halfway left a user who could never log in. Don't turn on its Drizzle adapter's `transaction` option for that: with the local SQLite file, parallel sign ups then failed on locks. A new table that holds a user's data joins the batch.
   - `toast.ts`: `setRedirectToast`, the toast cookie an action sets before redirecting.
 
@@ -232,7 +244,8 @@ Its endpoints, grouped by domain:
 - `search/`, the Search API:
   - `searchWorks`: the home page's book rows, English works with full text, 20 per row, `trending` by default.
   - `searchWorksByText`: the book search page's results and the header's live results, by `query`, `page` and `limit`, with `numFound` and each book's `first_publish_year`, without those filters or a sort.
-  - `searchWorksByAuthor`: the author page's books, by `authorId`, `page` and `limit`, with the same fields as `searchWorksByText`. So `SearchWorksByTextResponse` and `SearchWorksByAuthorResponse` are both `WorkSearchResults`, whose books BookCard renders.
+  - `searchWorksByAuthor`: the author page's books, by `authorId`, `page` and `limit`, with the same fields as `searchWorksByText`.
+  - `searchWorksBySubject`: a genre page's books, by a genre's or subgenre's `query`, `page` and `limit`. It uses the same fields as `searchWorksByText`, English works only and the `trending` sort, since Open Library's relevance order puts reference books about the genre first. It has no full-text filter: Bookshelf has no reader. So `SearchWorksByTextResponse`, `SearchWorksByAuthorResponse` and `SearchWorksBySubjectResponse` are all `WorkSearchResults`, whose books BookCard renders.
   - `searchWorkById`: one work's `cover_i` and `first_publish_year`, by `workId`, without those filters.
   - `searchAuthors`: the author search, by `query`, `page` and `limit`, sorted by `work_count`, without authors of no books (duplicate and empty records; `work_count:[1 TO *]`). The query is in brackets so its `OR` can't bypass the filter, and its search syntax characters are escaped, since Open Library searches a query with a stray one as plain text only while nothing is added to it.
 
@@ -240,7 +253,7 @@ Its endpoints, grouped by domain:
 
 **What a failure shows:** a 404 book or author is handled where it's fetched (`getBookOrExit`, `getAuthorOrExit`, AuthorNames). Everywhere else `!data` is the outage, shown through ServerToast with one of these `TOAST_ERROR_MESSAGES`. ServerToast uses the message as the toast `id`, so several components show one toast:
 
-- `booksUnavailable`: GenreCovers, BookList, BookResults and AuthorBooks, which fetch their own data and render only the toast when it fails, and LiveSearch for the `/api/books` route's 502.
+- `booksUnavailable`: GenreCovers, BookList, BookResults, AuthorBooks and GenreBooks, which fetch their own data and render only the toast when it fails, and LiveSearch for the `/api/books` route's 502.
 - `authorsUnavailable`: AuthorResults the same way, and LiveSearch for the `/api/authors` route's 502.
 - `bookUnavailable` and `authorUnavailable`: BookDetails and AuthorDetails the same way, which show one book or author, so their message is singular.
 - `bookDetailsUnavailable`: AuthorNames, BookStats, BookDetailsCover and FirstPublishYear, whose page still shows the book.
@@ -270,7 +283,7 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 - **AuthorPhoto** (the author page and AuthorCard): PortraitImage with 8px corners, by `authorId`. The Covers API serves an author's photo directly by author id, the same image as by photo id, so no request for the author's record is needed. It answers 404 (`default=false`) for an author without one, so AuthorPhoto is a client component that shows the placeholder when the image fails to load, after an empty box for a moment. It needs no `key`: Next mounts a new page for each author (its router keys a dynamic segment by its value), so one author's missing photo isn't kept for the next. Author ids aren't rate-limited (130 photos in 10 seconds all loaded), unlike the API's other lookups.
 - Both show their caption ("No cover", "No photo") only when the caller passes `hasPlaceholderCaption`: ShelfBookCard, BookDetailsCover and the author page do; a `small` box has no room for it.
 
-**BookCard** (the search page, the author page and SearchModal) is one book result row: cover, title, authors, first publish year, linking to the book page. **AuthorCard** (the search page and SearchModal) is one author result row: photo, name, life dates, book count and top book, linking to the author page.
+**BookCard** (the search page, the author and genre pages and SearchModal) is one book result row: cover, title, authors, first publish year, linking to the book page. **AuthorCard** (the search page and SearchModal) is one author result row: photo, name, life dates, book count and top book, linking to the author page.
 
 **Long words:** text from Open Library breaks anywhere (`wrap-anywhere`), since real titles and names hold words too long for a phone row, such as "Lexie en pneumonoultramicroscopicsilicovolcanoconiosis" or "Entwicklungsländer/Afrikastudienstelle". The class is on the text columns of BookCard, AuthorCard and the book and author pages, and on the count lines of BookResults and AuthorResults, which repeat the query.
 
@@ -284,11 +297,11 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 - A link to an Open Library book or author goes to our book or author page, any other relative link to Open Library, and one whose address can't be parsed (or a bare `#`) shows as plain text instead of failing the page.
 - A caller's `components`, `rehypePlugins` and `remarkPlugins` are added to these.
 
-**Pagination** (the search and author pages) is numbered page links for a paged list, shown by its caller only when there is more than one page:
+**Pagination** (the search, author and genre pages) is numbered page links for a paged list, shown by its caller only when there is more than one page:
 
 - Always 7 slots, computed by its own `getPageLinks`: every page up to 7 pages; otherwise the first and last page, the current page and its neighbours, and "…" gaps that each hide at least two pages. It wraps when page numbers get long, though 7 slots fit a phone for most counts.
 - The current page is an `outlined` link with `aria-current` (the selected look). Icon-only Previous / Next chevron links (`aria-label` "Previous page" / "Next page") show only when there is a page that way.
-- The caller passes the `route`, `currentPage`, `pageCount` and `aria-label`. Optional: the `searchParams` to keep beside `page` (the search's query and type; the author page has none), `className` (no caller passes one yet) and `targetId`, the `id` its links jump to (the author page's Books heading, which sits below the photo and bio; without it a new page opens at the top, as on the search page).
+- The caller passes the `route`, `currentPage`, `pageCount` and `aria-label`. Optional: the `searchParams` to keep beside `page` (the search's query and type, a genre page's chosen subgenre; the author page and a genre's All tab have none), `className` (no caller passes one yet) and `targetId`, the `id` its links jump to (the author page's Books heading, which sits below the photo and bio; without it a new page opens at the top, as on the search page).
 - No library: the maintained ones are client components.
 
 **Smaller ones:**
@@ -302,13 +315,17 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 
 ### Constants (`src/constants/`)
 
-- `routes.ts`: `ROUTES` (`account`, `authorsApi`, `booksApi`, `home`, `logIn`, `search`, `signUp`, and `author(authorId)`, `book(bookId)`).
+- `routes.ts`: `ROUTES` (`account`, `authorsApi`, `booksApi`, `genres`, `home`, `logIn`, `search`, `signUp`, and `author(authorId)`, `book(bookId)`, `genre(genreSlug)`).
 - `search.ts`:
   - `SEARCH_QUERY_PARAM`, `q`: the search query's URL parameter, shared by the header's LiveSearch, Search, the `/api/books` and `/api/authors` routes and their services.
   - `SEARCH_TYPE_PARAM`, `type`: the kind of results, on the search page and in the header's LiveSearch form.
   - `MIN_SEARCH_QUERY_LENGTH`, 3: the shortest query Open Library's Search API accepts (it answers a shorter one with a 422). The author search accepts any query, but uses the same minimum so both kinds follow one rule.
 - `searchTypes.ts`: `SEARCH_TYPES`, the kinds of search on the search page and in SearchModal, `BOOK_SEARCH_TYPE` first as the default and `AUTHOR_SEARCH_TYPE`, each its own constant so a link to one kind reads its `slug` instead of a literal.
-- `genres.ts`: `GENRES`, the Browse the stacks genres and their subgenres.
+- `genres.ts`:
+  - `GENRES`: the 11 genres and their subgenres, which the genre pages show.
+  - `FEATURED_GENRE`: the home page's default stack, which isn't a genre.
+  - `STACK_GENRES`: Featured plus `GENRES`, the Browse the stacks tiles.
+  - `SUBGENRE_PARAM`, `subgenre`: a genre page's chosen tab, read by GenreDetails and linked to by GenreCard.
 - `cookies.ts`: `TOAST_COOKIE`.
 - `toasts.ts`:
   - `TOAST_SUCCESS_MESSAGES`: the success messages for actions that redirect, a list of `{ message, name }` whose names are the `ToastName` the toast cookie holds.
@@ -323,8 +340,8 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
 - `formSchemas.ts`: the Zod schemas and `ERROR_MESSAGES`.
 - `forms.ts`: `parseForm` reads and validates a form for an action.
 - `routes.ts`:
-  - `getRouteWithParams`: a route plus its query string, for every link that carries search params (GenreTile, Pagination, Search's tabs, LiveSearch's "See all" link and the author search links in the footer, About and the Find Authors welcome card). The route is typed as one of `ROUTES`' plain paths or what one of its functions returns (`/authors/${string}`, which is why they return `as const` template literals), so any other string fails type-check.
-  - `getPageNumber` (the search and author pages): a `page` search param as a positive integer, 1 for anything else. It is capped at 100,000,000, since Open Library's search fails on a page whose offset doesn't fit a 32-bit integer (a capped page is past the end, so it shows EmptyData).
+  - `getRouteWithParams`: a route plus its query string, for every link that carries search params (GenreTile, Pagination, Search's tabs, GenreDetails' tabs, GenreCard's subgenre links, LiveSearch's "See all" link and the author search links in the footer, About and the Find Authors welcome card). The route is typed as one of `ROUTES`' plain paths or what one of its functions returns (`/authors/${string}`, which is why they return `as const` template literals), so any other string fails type-check.
+  - `getPageNumber` (the search, author and genre pages): a `page` search param as a positive integer, 1 for anything else. It is capped at 100,000,000, since Open Library's search fails on a page whose offset doesn't fit a 32-bit integer (a capped page is past the end, so it shows EmptyData).
 - `cookies.ts`: the client-only `deleteCookie`.
 - `search.ts`: `isQueryLongEnough`, whether a query has `MIN_SEARCH_QUERY_LENGTH` characters, counted as code points like Open Library does (`useLiveSearch`, Search and the two search routes).
 - `bookRecords.ts`: pure helpers for Open Library's book ids and records, beside the fetching `lib/books.ts`: `getBookId` (`/works/OL…W` → `OL…W`), `isBookId`, and `isBook` and `isMergedBook`, type guards for `fetchWork`'s three record kinds (a book, a merged book's redirect and a deleted book), which TypeScript can't narrow by their nested `type.key`.
@@ -342,7 +359,7 @@ Typography, Button, Link, TextField and Loader are the basic ones (the variants 
   - `CoverSize`: the Covers API's image sizes, used by `getBookCoverUrl`, `getAuthorPhotoUrl` and PortraitImage.
   - `ComponentSize`: the shared components' standard size set (`large`, `medium`, `small`): Loader, PortraitImage, BookCover and AuthorPhoto.
   - `SearchType`: the shape of `SEARCH_TYPES`.
-  - `Genre` (with `coversSubject`) and its `Subgenre`: the shapes of `GENRES`.
+  - `Genre` (with `coversSubject`) and its `Subgenre`: the shapes of `GENRES` and `FEATURED_GENRE`.
 - `formStates.ts`: form state types, each the shared `FormState` (`errors`, `message`, `toastError`, `values`) with its own schema's field names.
 - `env.d.ts`: types `DATABASE_URL`, `OPEN_LIBRARY_URL` and `SESSION_SECRET` as strings; they are always set, so the code reads them without checks.
 
@@ -356,13 +373,13 @@ Light theme only: there is no dark mode, so never use `dark:` variants.
 
 - **Colors:** `white` #ffffff (cards, inputs), `black` #1f1b16 (text), `primary` #7a2e2e / `secondary` #5e2222 (buttons, links, hover), `error` #b3261e, `success` #2f6b4f, `beige` #faf7f2 (page), `gray` #6b6259 (secondary text), `gray-light` #e7e0d6 (borders), `gold` #c08a3e (decorations only, too light for text).
 - **Font:** Inter.
-- **Typography variants:** `h1|h2|h3|h4|body|subtitle|caption` → 48/36/28/22/16/14/12px. A page's `h1` is `text-h2!` (36px) on content pages, whose title sits above a list or details (the book, author and search pages), and `text-h2! md:text-h1!` (36px below `md`, 48px from it) on standalone pages; the home page's welcome title is `text-h4!`.
+- **Typography variants:** `h1|h2|h3|h4|body|subtitle|caption` → 48/36/28/22/16/14/12px. A page's `h1` is `text-h2!` (36px) on content pages, whose title sits above a list or details (the book, author, search and genre pages and the genre index), and `text-h2! md:text-h1!` (36px below `md`, 48px from it) on standalone pages; the home page's welcome title is `text-h4!`.
 - **Button variants:** `primary` (filled), `outlined` (white with a border), `ghost` (no background until hover, so it goes on a background lighter than `gray-light`), `icon` (the `ghost` look on a centered 36px square, for a button that shows only an icon: the menu and close buttons, and TextField's show password button at 28px). `outlined` shows the same selected look as Link's when the button has `aria-pressed` (SearchModal's Books / Authors switch). Default size `h-[36px] px-[16px] text-body` (except `icon`), on one line (`whitespace-nowrap`).
-- **Link variants:** `inline` (underlined primary text, for a link in a paragraph), `text` (primary text without an underline, for a list of links: the footer), `plain` (no look: the logo), `outlined` and `primary` (the same look as Button's). `outlined` shows a selected look (primary border, beige background) when the link has `aria-current` (the open genre tile, Search's open tab, Pagination's current page).
+- **Link variants:** `inline` (underlined primary text, for a link in a paragraph, and for a short link beside a heading or in a row of links: GenreShelf's "See all" and "Jump to" links, the genre page's "All genres", GenreCard's subgenres), `text` (primary text without an underline, for a list of links (the footer) and a card's title link (GenreCard)), `plain` (no look: the logo), `outlined` and `primary` (the same look as Button's). `outlined` shows a selected look (primary border, beige background) when the link has `aria-current` (the open genre tile, Search's open tab, the genre page's open subgenre tab, Pagination's current page).
 - **Icons:** Lucide SVG files in `src/assets/icons/` (no icon package), with the stroke set to a token color in the file (`primary` on cards and the header's nav buttons, `gray` on the search button, `gold` on decorative fact icons, `white` on primary buttons, `black` on `icon` buttons (the menu, close and show password buttons) and on outlined buttons' chevrons (the book page's Read more / Show all toggles, Pagination's Previous / Next); `gold` and `gray-light` fills on the rating stars), since `next/image` can't pass `currentColor`. The one exception is the browser's clear button in a `type="search"` input, which only CSS can style: `globals.css` replaces it with `x.svg` as a mask painted `gray`, fading to `black` on hover.
 - **Shadows:** `shadow-raised` for cards, tiles, filled buttons and the header; `shadow-lifted` for hovered tiles and filled buttons, and for toasts and modal panels; `shadow-cover` for book covers and `shadow-cover-lifted` for a hovered one. The lifted shadows have a negative spread so the scroll rows' padding doesn't clip them.
 - **Book hover:** the cover in ShelfBookCard and BookCard rises 4px with `shadow-cover-lifted` and its title turns `primary`.
-- **Fade in:** `animate-fade-in` (200ms, opacity only) on content that streams in: the home page's book rows, the search results, the book page, and the author page and its books.
+- **Fade in:** `animate-fade-in` (200ms, opacity only) on content that streams in: the home page's book rows, the search results, the book page, the author page and its books, and the genre page and its books.
 - **Scrollbars:** `scrollbar-thin` (a `@utility` in `globals.css`: a thin `gray` thumb on a transparent track) on every horizontal scroll row (`overflow-x-auto`): the welcome cards, the genre tiles and the book rows, and on SearchModal's results list, which scrolls vertically. Each row's padding is `p-[4px_4px_12px_4px]`: 4px of room for its items' shadows, focus outline (2px, 2px away) and hover lift, and 12px at the bottom so the scrollbar sits clear of the items. The page's own scrollbar stays native.
 - **Header offset:** `scroll-pt-header-offset` (77px: the sticky header's 65px plus the 12px gap below it) on `<html>` in `layout.tsx` (**Values that depend on another component** in `docs/conventions.md`), for links to an `#id` (a genre shelf's subgenre rows, the skip link, footnotes) and Next.js's scroll to the top of a new page. Update it whenever the header's height changes.
 - **Layout widths:** `max-w-standalone-page` (400px) for standalone pages, whose content is one short block (a form or a message): Log In, Sign Up, the account page, the error and not found pages.

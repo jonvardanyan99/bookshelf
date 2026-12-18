@@ -9,6 +9,8 @@ import type {
   SearchWorkByIdVariables,
   SearchWorksByAuthorResponse,
   SearchWorksByAuthorVariables,
+  SearchWorksBySubjectResponse,
+  SearchWorksBySubjectVariables,
   SearchWorksByTextResponse,
   SearchWorksByTextVariables,
   SearchWorksResponse,
@@ -45,6 +47,15 @@ export const searchWorksByAuthor = ({ authorId, limit, page }: SearchWorksByAuth
     limit: String(limit),
     page: String(page),
     q: `author_key:${authorId}`,
+  });
+
+export const searchWorksBySubject = ({ limit, page, query }: SearchWorksBySubjectVariables) =>
+  fetchOpenLibraryApi<SearchWorksBySubjectResponse>('/search.json', {
+    fields: 'author_name,cover_i,first_publish_year,key,title',
+    limit: String(limit),
+    page: String(page),
+    q: `${query} language:eng`,
+    sort: 'trending',
   });
 
 const SEARCH_SYNTAX_CHARACTERS = /[!"&()*+/:?[\\\]^{|}~-]/gu;

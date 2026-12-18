@@ -27,6 +27,7 @@ const LINK_GROUPS: LinkGroup[] = [
         }),
         name: 'Authors',
       },
+      { href: ROUTES.genres, name: 'Genres' },
       { href: '#top', name: 'Return to Top' },
     ],
     title: 'Discover',

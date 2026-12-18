@@ -1,7 +1,7 @@
 import { memo, Suspense } from 'react';
 
 import { Typography } from '@/components/Typography';
-import { GENRES } from '@/constants/genres';
+import { STACK_GENRES } from '@/constants/genres';
 
 import { GenreBrowser } from './components/GenreBrowser';
 import { GenreTiles } from './components/GenreTiles';
@@ -17,7 +17,7 @@ const Component: React.FC<Props> = ({ searchParams }) => (
     <Typography className="mb-[8px] text-h4!" id={TITLE_ID} variant="h2">
       Browse the stacks
     </Typography>
-    <Suspense fallback={<GenreTiles genres={GENRES} />}>
+    <Suspense fallback={<GenreTiles genres={STACK_GENRES} />}>
       <GenreBrowser searchParams={searchParams} />
     </Suspense>
   </section>

@@ -2,6 +2,8 @@ import { memo } from 'react';
 
 import { Link } from '@/components/Link';
 import { Typography } from '@/components/Typography';
+import { FEATURED_GENRE } from '@/constants/genres';
+import { ROUTES } from '@/constants/routes';
 import type { Genre, Subgenre } from '@/types/models';
 
 import { BookRow } from './components/BookRow';
@@ -24,9 +26,18 @@ const Component: React.FC<Props> = ({ genre }) => {
       aria-labelledby={TITLE_ID}
       className="rounded-[8px] border border-gray-light bg-beige p-[16px]"
     >
-      <Typography className="mb-[4px] text-h4!" id={TITLE_ID} variant="h3">
-        {genre.name}
-      </Typography>
+      <div className="mb-[4px] flex flex-wrap items-baseline gap-[12px]">
+        <Typography className="text-h4!" id={TITLE_ID} variant="h3">
+          {genre.name}
+        </Typography>
+        {genre !== FEATURED_GENRE && (
+          <Link href={ROUTES.genre(genre.slug)} variant="inline">
+            <Typography className="text-subtitle! font-medium" variant="caption">
+              See all {genre.name} books
+            </Typography>
+          </Link>
+        )}
+      </div>
       <nav
         aria-label={`${genre.name} subgenres`}
         className="mb-[24px] flex flex-wrap items-center gap-[12px]"

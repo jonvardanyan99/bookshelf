@@ -31,9 +31,9 @@ const Component: React.FC = () => {
       <Typography variant="subtitle">
         Just like Wikipedia, you can contribute new information or corrections to the catalog. You
         can browse by{' '}
-        <Typography className="text-subtitle! text-primary" variant="caption">
+        <Link href={ROUTES.genres} variant="inline">
           genres
-        </Typography>{' '}
+        </Link>{' '}
         or{' '}
         <Link href={authorSearchHref} variant="inline">
           authors

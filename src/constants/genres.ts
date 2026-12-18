@@ -15,30 +15,33 @@ const KIDS_QUERY =
 const HISTORY_QUERY = 'subject_key:history';
 const BIOGRAPHY_QUERY = 'subject_key:(biography OR biographies)';
 
+export const SUBGENRE_PARAM = 'subgenre';
+
+export const FEATURED_GENRE: Genre = {
+  coversSubject: 'classics',
+  name: 'Featured',
+  query: 'trending_score_hourly_sum:[1 TO *] AND readinglog_count:[4 TO *]',
+  slug: 'featured',
+  subgenres: [
+    { name: "What's new", query: 'readinglog_count:[50 TO *]', slug: 'whats-new', sort: 'new' },
+    {
+      name: 'Books we love',
+      query: 'ratings_count:[50 TO *]',
+      slug: 'books-we-love',
+      sort: 'random.daily',
+    },
+    { name: 'Classics', query: 'subject_key:classics', slug: 'classics' },
+    {
+      name: 'Most wanted',
+      query: 'readinglog_count:[4 TO *]',
+      slug: 'most-wanted',
+      sort: 'want_to_read',
+    },
+  ],
+  title: 'Trending',
+};
+
 export const GENRES: Genre[] = [
-  {
-    coversSubject: 'classics',
-    name: 'Featured',
-    query: 'trending_score_hourly_sum:[1 TO *] AND readinglog_count:[4 TO *]',
-    slug: 'featured',
-    subgenres: [
-      { name: "What's new", query: 'readinglog_count:[50 TO *]', slug: 'whats-new', sort: 'new' },
-      {
-        name: 'Books we love',
-        query: 'ratings_count:[50 TO *]',
-        slug: 'books-we-love',
-        sort: 'random.daily',
-      },
-      { name: 'Classics', query: 'subject_key:classics', slug: 'classics' },
-      {
-        name: 'Most wanted',
-        query: 'readinglog_count:[4 TO *]',
-        slug: 'most-wanted',
-        sort: 'want_to_read',
-      },
-    ],
-    title: 'Trending',
-  },
   {
     coversSubject: 'crime',
     name: 'Crime',
@@ -341,3 +344,5 @@ export const GENRES: Genre[] = [
     title: 'Trending in Biography',
   },
 ];
+
+export const STACK_GENRES = [FEATURED_GENRE, ...GENRES];

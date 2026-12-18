@@ -53,6 +53,14 @@ export interface SearchWorksByAuthorVariables {
 
 export type SearchWorksByAuthorResponse = WorkSearchResults;
 
+export interface SearchWorksBySubjectVariables {
+  limit: number;
+  page: number;
+  query: string;
+}
+
+export type SearchWorksBySubjectResponse = WorkSearchResults;
+
 export interface SearchAuthorsVariables {
   limit: number;
   page: number;
